@@ -1,0 +1,5 @@
+{
+  "version": "0.3.0",
+  "notes": "새 버전 알림·자동 업데이트 추가",
+  "files": ["index.html", "main.js", "preload.js", "package.json"]
+}

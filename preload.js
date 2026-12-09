@@ -1,0 +1,25 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('api', {
+  resize: (w, h) => ipcRenderer.send('resize', w, h),
+  quit: () => ipcRenderer.send('quit'),
+  dragStart: () => ipcRenderer.send('drag-start'),
+  dragMove: (dx, dy) => ipcRenderer.send('drag-move', dx, dy),
+  sounds: () => ipcRenderer.invoke('sounds'),
+  addSound: () => ipcRenderer.invoke('add-sound'),
+  gifs: () => ipcRenderer.invoke('gifs'),
+  gif: (n) => ipcRenderer.invoke('gif', n),
+  addGif: () => ipcRenderer.invoke('add-gif'),
+  deleteGif: (n) => ipcRenderer.invoke('delete-gif', n),
+  deleteSound: (n) => ipcRenderer.invoke('delete-sound', n),
+  soundBytes: (n) => ipcRenderer.invoke('sound-bytes', n),
+  saveSound: (base, data) => ipcRenderer.invoke('save-sound', base, data),
+  capture: (rect, name, mode) => ipcRenderer.invoke('capture', rect, name, mode),
+  backupSave: (json, name, dir) => ipcRenderer.invoke('backup-save', json, name, dir),
+  backupAuto: (json, name, dir) => ipcRenderer.invoke('backup-auto', json, name, dir),
+  backupLoad: (dir) => ipcRenderer.invoke('backup-load', dir),
+  backupDir: (dir) => ipcRenderer.invoke('backup-dir', dir),
+  backupWhere: (dir) => ipcRenderer.invoke('backup-where', dir),
+  backupPickDir: (dir) => ipcRenderer.invoke('backup-pick-dir', dir),
+  updateCheck: () => ipcRenderer.invoke('update-check'),
+  updateApply: () => ipcRenderer.invoke('update-apply')
+});
