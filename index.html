@@ -896,7 +896,7 @@
       <div class="bakbtns"><button class="pill small" id="baksave">💾 백업 파일 저장</button><button class="pill small" id="bakload">📂 백업 불러오기</button><button class="pill small" id="bakdir">폴더 열기</button></div>
       <div class="bakwhere">📁 <span id="bakpath"></span> <button class="linkbtn" id="bakpick">바꾸기</button><button class="linkbtn" id="bakreset" title="문서\우사기 일일계획표 백업">기본으로</button></div>
       <div style="height:12px"></div>
-      <div class="lbl">☁ 다른 컴퓨터 백업 찾기 <span class="sub2">프로그램을 켤 때 이 폴더에 새 백업이 있으면 알려 줘요</span></div>
+      <div class="lbl">☁ 다른 컴퓨터 백업 <span class="sub2">이 폴더의 백업을 골라서 불러와요</span></div>
       <div class="bakwhere">📁 <span id="dbxwhere"></span> <button class="linkbtn" id="dbxpick">바꾸기</button><button class="linkbtn" id="dbxauto" title="드롭박스 폴더를 자동으로">드롭박스로</button><button class="linkbtn" id="dbxre">다시 찾기</button><button class="linkbtn" id="dbxset" title="자동 백업·저장도 이 폴더에">백업 폴더도 여기로</button></div>
       <div class="dbxl" id="dbxlist"></div>
       <div class="note" id="baknote">노트북엔 백업 파일을 보내서 불러오기. 새 날로 넘어갈 때·불러오기 때 아래 폴더에 자동 백업돼요. (gif·효과음 파일은 빠져요)</div>
@@ -2897,7 +2897,7 @@ $('dbxauto').onclick = () => { localStorage.removeItem('dbxDir'); renderDbx(); }
 $('dbxset').onclick = async () => { const r=await findDbx(); if(!r || !r.roots[0]) return;
   localStorage.setItem('bakDir', r.roots[0]); showBakPath(); toast('백업 폴더도 여기로 바꿨어요'); };
 $('gear').addEventListener('click', renderDbx);
-setTimeout(checkDbx, 6000);   // 켤 때만 (2026-12-10 사용자)
+// 켤 때 자동 확인·알림은 뺌 (2026-12-10 사용자: 끌 때 백업 때문에 계속 "새 백업"이 뜸, 일정은 구글 캘린더로 맞추니 필요 없음). 설정 목록에서 직접 불러오기만
 $('bakload').onclick = async () => {          // 두 번 눌러야 (지금 내용이 바뀌니까)
   const b=$('bakload');
   if(!b.classList.contains('ask')){
