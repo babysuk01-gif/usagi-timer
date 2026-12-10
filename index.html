@@ -569,6 +569,12 @@
   #updone b{display:block;font-size:13px}
   #updone ul{margin:6px 0 8px;padding-left:18px;font-size:12px;color:#5c544e;line-height:1.5;max-height:160px;overflow:auto}
   .mini #updone{left:4px;right:4px;bottom:4px;padding:7px 9px}
+  #chlog{margin-top:8px;font-size:12px}
+  #chlog summary{cursor:pointer;font-weight:700;color:#5c544e;padding:2px 0}
+  #chlist{max-height:260px;overflow:auto;margin-top:4px;padding-right:4px}
+  #chlist b{display:block;margin:8px 0 2px;font-size:12px}
+  #chlist b small{font-weight:400;color:#a0968f;margin-left:4px}
+  #chlist ul{margin:0;padding-left:18px;color:#5c544e;line-height:1.5}
   .dbxl{margin-top:6px;display:flex;flex-direction:column;gap:4px}
   .dbxr{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#fff;border:1px solid #ece6dc;border-radius:10px;font-size:12px}
   .dbxr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -860,6 +866,7 @@
     <div class="pane" id="p-bak">
       <div class="lbl">프로그램 버전 <span class="sub2" id="vernow"></span></div>
       <div class="bakbtns"><button class="pill small" id="updcheck">🔄 업데이트 확인</button><span class="note" id="updmsg" style="margin:0;align-self:center"></span></div>
+      <details id="chlog"><summary>📜 업데이트 기록 (바뀐 점)</summary><div id="chlist"></div></details>
       <div style="height:12px"></div>
       <div class="lbl">백업 <span class="sub2">일정·할 일·보관함·메모·지난 기록·설정</span></div>
       <div class="bakbtns"><button class="pill small" id="baksave">💾 백업 파일 저장</button><button class="pill small" id="bakload">📂 백업 불러오기</button><button class="pill small" id="bakdir">폴더 열기</button></div>
@@ -2725,12 +2732,22 @@ $('bakreset').onclick = () => { localStorage.removeItem('bakDir'); showBakPath()
    켤 때 지난번에 쓴 버전(localStorage lastVer)보다 지금 버전이 높으면, 그 사이 버전들의 바뀐 점을 보여 줌. 자동 업데이트든 새 zip이든 같음.
    새 버전을 낼 때마다 CHANGES 맨 위에 한 줄 추가 (version.json notes와 같은 내용) */
 const CHANGES = [
+  ['0.4.5', ['설정 [💾 백업 · 업데이트] 탭에서 0.3.0부터 버전마다 바뀐 점을 볼 수 있어요 (📜 업데이트 기록)', '처음 깐 사람에게도 "업데이트됐어요" 알림이 뜨던 것 고침']],
   ['0.4.4', ['일정 색이 구글 캘린더 색 11가지와 똑같이 맞춰져요 (포도·블루베리·바질·토마토 추가). 폰에서 바꾼 색도 그대로 가져와요', '프로그램을 켜면 바로 업데이트를 확인해요', '이제 안 쓰는 코드를 정리했어요']],
   ['0.4.3', ['폰 구글 캘린더에서 하위 할 일 고치기: 줄 맨 앞에 @ = 완료, "ㅁ 할 일" = 새 하위 할 일']],
   ['0.4.2', ['업데이트가 끝나면 이렇게 성공했다고 알려 주고, 무엇이 바뀌었는지 보여 줘요']],
   ['0.4.1', ["켤 때마다 뜨던 '드롭박스에 새 백업이 있어요' 알림을 없앴어요 (백업은 설정에서 골라 불러오기)"]],
-  ['0.4.0', ['구글 캘린더 연동: 폰에서도 일정을 보고, 폰에서 고친 일정도 가져와요', '끌 때 자동 백업 · 일주일 지난 자동 백업은 지움',
-             '오늘 할 일 아래 "완료한 일" 칸 · 일정 오른쪽 ○ 완료 체크', '오늘 할 일 위 입력칸 + [+] · 새 일정은 창에서 적고 [일정에 넣기]']],
+  ['0.4.0', ['구글 캘린더 연동: 폰에서도 일정을 보고, 폰에서 고치거나 만든 일정도 가져와요 (로그인 때 "구글 일정으로 맞추기" 고르기)',
+             '끌 때 자동 백업 · 일주일 지난 자동 백업은 지움 · 다른 컴퓨터 백업 폴더를 골라 불러오기',
+             '오늘 할 일을 카드로 · 위 입력칸 + [+] · 끝낸 할 일은 아래 "완료한 일" 칸으로',
+             '할 일 ↔ 일정 끌어서 옮기기 (하위 할 일·메모·아이콘·색 같이)',
+             '일정 창 새 모양: 색 머리·날짜·시작–끝·하위 할 일·메모 · 아이콘 209개와 색 직접 고르기',
+             '시간 창: 오전/오후·시·분 따로 숫자로, 자주 쓰는 길이 버튼 · 새 일정은 창에서 적고 [일정에 넣기]',
+             '시간줄 일정을 크게 · 오른쪽 ○ 완료 체크 · 하위 할 일 펼치기 · 겹쳐 놓으면 순서 바꾸기 · 15분 단위로 끌기',
+             'Ctrl+휠로 하루 보기 확대·축소 · 창 오른쪽 아래를 끌어 크기 조절 · 📌 항상 위에 켜고 끄기']],
+  ['0.3.0', ['새 버전이 나오면 알려 주고 [업데이트]로 바로 받아요',
+             '처음 켜면 빈 일정으로 시작 · 이름 없는 일정도 고쳤으면 남김',
+             '우사기를 여러 번 눌러도 소리가 겹치지 않게 · 일정 창을 끌어서 옮기기']],
 ];
 const verNum = v => String(v||'0').split('.').map(n=>+n||0);
 const verGt = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); return false; };
@@ -2739,7 +2756,7 @@ async function showUpdated(){
   let cur; try{ cur=await api.appVersion(); }catch{ return; }
   const last=localStorage.getItem('lastVer');
   localStorage.setItem('lastVer', cur);
-  if(last ? !verGt(cur,last) : !localStorage.getItem('blocks')) return;   // 같은 버전이거나 처음 깐 거면 안 띄움
+  if(last ? !verGt(cur,last) : !blocks.length) return;   // 같은 버전이거나 처음 깐 거면 안 띄움 (blocks 저장 칸은 켜자마자 생겨서 일정 개수로 봄)
   const list=CHANGES.filter(([v])=> last ? verGt(v,last) && !verGt(v,cur) : v===cur);
   const p=$('updone'), ul=p.querySelector('ul'); ul.textContent='';
   p.querySelector('b').textContent='✅ '+cur+' 버전으로 업데이트됐어요';
@@ -2747,6 +2764,17 @@ async function showUpdated(){
   items.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.append(li); });
   p.classList.add('on'); fit();
 }
+// 📜 설정 [💾 백업 · 업데이트] 탭: 0.3.0부터 버전마다 바뀐 점 (2026-12-10 사용자). 새 버전을 낼 때 CHANGES 맨 위에 추가하면 여기도 나옴
+function renderChangeLog(cur){
+  const box=$('chlist'); box.textContent='';
+  CHANGES.forEach(([v,list])=>{
+    const h=document.createElement('b'); h.textContent=v;
+    if(v===cur){ const n=document.createElement('small'); n.textContent='지금 버전'; h.append(n); }
+    const ul=document.createElement('ul'); list.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.append(li); });
+    box.append(h, ul);
+  });
+}
+renderChangeLog(); if(api.appVersion) api.appVersion().then(renderChangeLog).catch(()=>{});
 $('updok').onclick = () => { $('updone').classList.remove('on'); fit(); };
 setTimeout(showUpdated, 1500);
 let updSkip=null;
