@@ -1,5 +1,5 @@
 {
-  "version": "0.4.1",
-  "notes": "켤 때마다 뜨던 '드롭박스에 새 백업이 있어요' 알림을 없앴어요 (백업은 설정에서 골라 불러오기)",
+  "version": "0.4.2",
+  "notes": "업데이트가 끝나면 성공했다고 알려 주고, 무엇이 바뀌었는지 보여 줘요",
   "files": ["index.html", "main.js", "preload.js", "package.json"]
 }

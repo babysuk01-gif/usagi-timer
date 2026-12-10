@@ -428,6 +428,7 @@ async function getText(url) {
   if (!r.ok) throw new Error(url + ' ' + r.status);
   return await r.text();
 }
+ipcMain.handle('app-version', () => app.getVersion());
 ipcMain.handle('update-check', async () => {
   const cur = app.getVersion();
   if (!UPDATE_REPO && !process.env.USAGI_UPDATE_BASE) return { current: cur, off: true };

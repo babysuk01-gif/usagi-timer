@@ -592,6 +592,11 @@
   #updpop span{display:flex;gap:6px}
   .mini #updpop{left:4px;right:4px;bottom:4px;padding:7px 9px}
   .mini #updpop small{display:none}
+  #updone{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:32;background:#fff;border:1.5px solid #6cb47e;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  #updone.on{display:block}
+  #updone b{display:block;font-size:13px}
+  #updone ul{margin:6px 0 8px;padding-left:18px;font-size:12px;color:#5c544e;line-height:1.5;max-height:160px;overflow:auto}
+  .mini #updone{left:4px;right:4px;bottom:4px;padding:7px 9px}
   #dbxpop{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:31;background:#fff;border:1.5px solid #7fb3e0;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
   #dbxpop.on{display:block}
   #dbxpop b{display:block;font-size:13px}
@@ -782,6 +787,7 @@
   </div>
   <div id="warnpop"><small>⏰ 5분 뒤 시작</small><b></b><button title="닫기">✕</button></div>
   <div id="dbxpop"><b>☁ 드롭박스에 새 백업이 있어요</b><small></small><span><button class="pill small on" id="dbxgo">불러오기</button><button class="pill small" id="dbxlater">나중에</button></span></div>
+  <div id="updone"><b></b><ul></ul><span><button class="pill small on" id="updok">확인</button></span></div>
   <div id="updpop"><b></b><small></small><span><button class="pill small on" id="updgo">업데이트</button><button class="pill small" id="updlater">나중에</button></span></div>
   <div id="toast" role="status"></div>
   <div id="ctx"></div>
@@ -2816,6 +2822,32 @@ async function showBakPath(){ try{ $('bakpath').textContent = await api.backupWh
 $('bakpick').onclick = async () => { const d = await api.backupPickDir(bakDirPref()); if(d){ localStorage.setItem('bakDir', d); showBakPath(); toast('백업 폴더를 바꿨어요'); } };
 $('bakreset').onclick = () => { localStorage.removeItem('bakDir'); showBakPath(); };
 /* ---------- 업데이트 (2026-12-10 사용자): 켤 때 + 6시간마다 새 버전 확인 → 알림 → [업데이트]면 코드 파일만 받아 바꾸고 다시 켬 ---------- */
+/* ---------- ✅ 업데이트 끝 알림 (2026-12-10 사용자: 업데이트되면 성공했다고, 무엇이 바뀌었는지) ----------
+   켤 때 지난번에 쓴 버전(localStorage lastVer)보다 지금 버전이 높으면, 그 사이 버전들의 바뀐 점을 보여 줌. 자동 업데이트든 새 zip이든 같음.
+   새 버전을 낼 때마다 CHANGES 맨 위에 한 줄 추가 (version.json notes와 같은 내용) */
+const CHANGES = [
+  ['0.4.2', ['업데이트가 끝나면 이렇게 성공했다고 알려 주고, 무엇이 바뀌었는지 보여 줘요']],
+  ['0.4.1', ["켤 때마다 뜨던 '드롭박스에 새 백업이 있어요' 알림을 없앴어요 (백업은 설정에서 골라 불러오기)"]],
+  ['0.4.0', ['구글 캘린더 연동: 폰에서도 일정을 보고, 폰에서 고친 일정도 가져와요', '끌 때 자동 백업 · 일주일 지난 자동 백업은 지움',
+             '오늘 할 일 아래 "완료한 일" 칸 · 일정 오른쪽 ○ 완료 체크', '오늘 할 일 위 입력칸 + [+] · 새 일정은 창에서 적고 [일정에 넣기]']],
+];
+const verNum = v => String(v||'0').split('.').map(n=>+n||0);
+const verGt = (a,b) => { const x=verNum(a), y=verNum(b); for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); return false; };
+async function showUpdated(){
+  if(!api.appVersion) return;
+  let cur; try{ cur=await api.appVersion(); }catch{ return; }
+  const last=localStorage.getItem('lastVer');
+  localStorage.setItem('lastVer', cur);
+  if(last ? !verGt(cur,last) : !localStorage.getItem('blocks')) return;   // 같은 버전이거나 처음 깐 거면 안 띄움
+  const list=CHANGES.filter(([v])=> last ? verGt(v,last) && !verGt(v,cur) : v===cur);
+  const p=$('updone'), ul=p.querySelector('ul'); ul.textContent='';
+  p.querySelector('b').textContent='✅ '+cur+' 버전으로 업데이트됐어요';
+  const items=list.flatMap(([,t])=>t); if(!items.length) items.push('자잘한 부분을 고쳤어요');
+  items.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.append(li); });
+  p.classList.add('on'); fit();
+}
+$('updok').onclick = () => { $('updone').classList.remove('on'); fit(); };
+setTimeout(showUpdated, 1500);
 let updSkip=null;
 async function checkUpdate(manual){
   if(!api.updateCheck) return;
@@ -2848,7 +2880,7 @@ async function applyBackupRaw(raw, seen){
   const myDir = bakDirPref(), mySeen = Math.max(+localStorage.getItem('dbxSeen')||0, seen||0);   // 이 컴퓨터 것은 그대로
   localStorage.clear();
   const myDbx = dbxDir();
-  for(const [k,v] of Object.entries(obj.data)) if(typeof v==='string' && k!=='bakDir' && k!=='dbxSeen' && k!=='dbxDir') localStorage.setItem(k, v);
+  for(const [k,v] of Object.entries(obj.data)) if(typeof v==='string' && k!=='bakDir' && k!=='dbxSeen' && k!=='dbxDir' && k!=='lastVer') localStorage.setItem(k, v);
   if(myDir) localStorage.setItem('bakDir', myDir);
   if(myDbx) localStorage.setItem('dbxDir', myDbx);
   localStorage.setItem('dbxSeen', String(Math.max(mySeen, Date.now())));

@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('api', {
   backupSave: (json, name, dir) => ipcRenderer.invoke('backup-save', json, name, dir),
   backupAuto: (json, name, dir) => ipcRenderer.invoke('backup-auto', json, name, dir),
   backupLoad: (dir) => ipcRenderer.invoke('backup-load', dir),
+  appVersion: () => ipcRenderer.invoke('app-version'),
   gcalStatus: () => ipcRenderer.invoke('gcal-status'),
   gcalClient: () => ipcRenderer.invoke('gcal-client'),
   gcalLogin: () => ipcRenderer.invoke('gcal-login'),
