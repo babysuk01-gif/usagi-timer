@@ -2716,10 +2716,16 @@ function gcalApply(pulls){
     if(isNew && !em){ const [ic,co]=guessKind(x.name); x.icon=ic; x.color=co; }
     if(done){ x.done=true; x.doneAt=x.doneAt||Date.now(); } else { delete x.done; delete x.doneAt; }
     x.s=Math.round((st-d0)/60000); x.d=Math.max(1, Math.round((en-st)/60000));
-    const lines=gText(p.description).split('\n'), subs=[]; let i=0;
-    while(i<lines.length && /^[☑☐]\s/.test(lines[i])){ subs.push({text:lines[i].replace(/^[☑☐]\s+/,''), done:lines[i][0]==='☑'}); i++; }
-    while(i<lines.length && !lines[i].trim()) i++;
-    const note=lines.slice(i).join('\n').trim();
+    // 하위 할 일 줄 (2026-12-10 사용자: 폰에서 ☑ 치기 어려움): 맨 앞 @ = 완료, ☑·✓ = 완료, ☐·"ㅁ " = 아직. 표시 없는 줄은 메모
+    const subs=[], memo=[];
+    for(const ln of gText(p.description).split('\n')){
+      let t=ln.trim(), done=null;
+      if(/^@/.test(t)){ done=true; t=t.replace(/^@+\s*/,''); }
+      if(/^[☑✓✔]/.test(t)){ if(done===null) done=true; t=t.slice(1).trim(); }
+      else if(/^☐/.test(t) || /^ㅁ\s/.test(t)){ if(done===null) done=false; t=t.slice(1).trim(); }
+      if(done!==null && t) subs.push({text:t, done}); else if(done===null) memo.push(ln);
+    }
+    const note=memo.join('\n').trim();
     if(subs.length) x.subs=subs; else delete x.subs;
     if(note) x.note=note; else delete x.note;
     n++;
@@ -2826,6 +2832,7 @@ $('bakreset').onclick = () => { localStorage.removeItem('bakDir'); showBakPath()
    켤 때 지난번에 쓴 버전(localStorage lastVer)보다 지금 버전이 높으면, 그 사이 버전들의 바뀐 점을 보여 줌. 자동 업데이트든 새 zip이든 같음.
    새 버전을 낼 때마다 CHANGES 맨 위에 한 줄 추가 (version.json notes와 같은 내용) */
 const CHANGES = [
+  ['0.4.3', ['폰 구글 캘린더에서 하위 할 일 고치기: 줄 맨 앞에 @ = 완료, "ㅁ 할 일" = 새 하위 할 일']],
   ['0.4.2', ['업데이트가 끝나면 이렇게 성공했다고 알려 주고, 무엇이 바뀌었는지 보여 줘요']],
   ['0.4.1', ["켤 때마다 뜨던 '드롭박스에 새 백업이 있어요' 알림을 없앴어요 (백업은 설정에서 골라 불러오기)"]],
   ['0.4.0', ['구글 캘린더 연동: 폰에서도 일정을 보고, 폰에서 고친 일정도 가져와요', '끌 때 자동 백업 · 일주일 지난 자동 백업은 지움',

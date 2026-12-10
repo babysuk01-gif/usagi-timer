@@ -1,5 +1,5 @@
 {
-  "version": "0.4.2",
-  "notes": "업데이트가 끝나면 성공했다고 알려 주고, 무엇이 바뀌었는지 보여 줘요",
+  "version": "0.4.3",
+  "notes": "폰 구글 캘린더에서 하위 할 일 고치기: 줄 맨 앞에 @ = 완료, \"ㅁ 할 일\" = 새 하위 할 일",
   "files": ["index.html", "main.js", "preload.js", "package.json"]
 }
