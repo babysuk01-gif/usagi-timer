@@ -14,7 +14,6 @@ contextBridge.exposeInMainWorld('api', {
   deleteSound: (n) => ipcRenderer.invoke('delete-sound', n),
   soundBytes: (n) => ipcRenderer.invoke('sound-bytes', n),
   saveSound: (base, data) => ipcRenderer.invoke('save-sound', base, data),
-  capture: (rect, name, mode) => ipcRenderer.invoke('capture', rect, name, mode),
   backupSave: (json, name, dir) => ipcRenderer.invoke('backup-save', json, name, dir),
   backupAuto: (json, name, dir) => ipcRenderer.invoke('backup-auto', json, name, dir),
   backupLoad: (dir) => ipcRenderer.invoke('backup-load', dir),

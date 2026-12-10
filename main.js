@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, screen, clipboard, ClipboardItem, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, session, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -107,28 +107,6 @@ ipcMain.handle('add-sound', async () => {
   return listSounds();
 });
 
-// 마무리 화면 공유: 화면의 rect 영역을 이미지로 → mode 'copy'면 클립보드에 복사, 'save'면 PNG 파일로 저장
-ipcMain.handle('capture', async (e, rect, name, mode) => {
-  const img = await win.webContents.capturePage({
-    x: Math.floor(rect.x), y: Math.floor(rect.y), width: Math.ceil(rect.width), height: Math.ceil(rect.height)
-  });
-  if (mode === 'copy') {
-    // 이 Electron(45)은 writeImage가 없고, write()가 ClipboardItem 배열만 받는 비동기 방식
-    if (clipboard.writeImage) clipboard.writeImage(img);
-    else await clipboard.write([new ClipboardItem({ 'image/png': img.toPNG() })]);
-    return { copied: true, saved: null };
-  }
-  const copied = false;
-  win.setAlwaysOnTop(false);
-  const r = await dialog.showSaveDialog(win, {
-    defaultPath: path.join(app.getPath('pictures'), path.basename(name)),
-    filters: [{ name: 'PNG 이미지', extensions: ['png'] }]
-  });
-  setTop();
-  if (r.canceled || !r.filePath) return { copied, saved: null };
-  fs.writeFileSync(r.filePath, img.toPNG());
-  return { copied, saved: r.filePath };
-});
 
 // 백업: 렌더러가 만든 JSON(localStorage 전부)을 파일로. 자동 백업은 문서\우사기 일일계획표 백업 (최근 30개)
 const defBakDir = () => path.join(app.getPath('documents'), '우사기 일일계획표 백업');
@@ -164,7 +142,7 @@ async function quitBackup() {
   quitBacked = true;
   try {
     const [json, want] = await Promise.race([
-      win.webContents.executeJavaScript('(()=>{ try{ markDbxSeen(); }catch{} return [backupJSON(), bakDirPref()]; })()'),
+      win.webContents.executeJavaScript('[backupJSON(), bakDirPref()]'),
       new Promise((_, no) => setTimeout(() => no(new Error('시간 초과')), 3000))]);
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
     const name = `우사기 백업 ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}${p2(d.getMinutes())} 종료.json`;
@@ -177,7 +155,6 @@ ipcMain.handle('backup-auto', (e, json, name, want) => {
   const dir = bakDir(want);
   const f = path.join(dir, path.basename(name));
   fs.writeFileSync(f, json, 'utf-8');
-  const old = fs.readdirSync(dir).filter(x => /^우사기 백업 .*\.json$/.test(x)).sort();
   pruneAuto(dir);
   return f;
 });
@@ -335,8 +312,9 @@ async function gCal() {                                    // "우사기 일일�
 //  · 구글에만 있고 처음 봄(폰에서 새로 만듦·다른 컴퓨터가 만듦) → 가져와서 새 일정
 const gH = ev => crypto.createHash('sha1').update(JSON.stringify([ev.summary, ev.description || '', +new Date(ev.start), +new Date(ev.end), ev.colorId || '', !!ev.remind])).digest('base64');
 const gSame = (it, ev) => (it.summary || '') === ev.summary && (it.description || '') === (ev.description || '')
-  && +new Date(it.start.dateTime) === +new Date(ev.start) && +new Date(it.end.dateTime) === +new Date(ev.end);
-const gOut = it => ({ summary: it.summary || '', description: it.description || '', start: it.start.dateTime, end: it.end.dateTime });
+  && +new Date(it.start.dateTime) === +new Date(ev.start) && +new Date(it.end.dateTime) === +new Date(ev.end)
+  && (it.colorId || '') === (ev.colorId || '');      // 폰에서 색만 바꿔도 가져옴 (2026-12-10 사용자)
+const gOut = it => ({ summary: it.summary || '', description: it.description || '', start: it.start.dateTime, end: it.end.dateTime, colorId: it.colorId || '' });
 const gUp = it => +new Date(it.updated || 0);
 async function gSync(evs, min, max) {
   const cal = encodeURIComponent(await gCal()), remote = {}, fresh = [];
