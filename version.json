@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
-  "notes": "새 버전 알림·자동 업데이트 추가",
+  "version": "0.4.0",
+  "notes": "구글 캘린더 연동(폰에서 고친 일정도 가져옴) · 드롭박스 백업 감지 · 끌 때 자동 백업 · 완료한 일 칸 · 일정 완료 체크 · 할 일 입력칸",
   "files": ["index.html", "main.js", "preload.js", "package.json"]
 }
