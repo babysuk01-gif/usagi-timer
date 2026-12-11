@@ -1,5 +1,10 @@
 {
-  "version": "0.4.5",
-  "notes": "설정에서 0.3.0부터 버전마다 바뀐 점을 볼 수 있어요 (📜 업데이트 기록)",
-  "files": ["index.html", "main.js", "preload.js", "package.json"]
+  "version": "0.4.6",
+  "notes": "🔁 루틴 · 📌 구글 캘린더 하루 종일 일정 · 일일실행목록(할 일↔일정 연결, 지난·나중에, 정렬) · 구글 Tasks · Ctrl+Y 다시 하기 · 이름에 맞춘 아이콘 강화 · 안정성 개선 (자세한 건 설정 📜 업데이트 기록)",
+  "files": [
+    "index.html",
+    "main.js",
+    "preload.js",
+    "package.json"
+  ]
 }

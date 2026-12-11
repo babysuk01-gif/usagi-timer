@@ -28,10 +28,15 @@ function create() {
   win = new BrowserWindow({
     width: 460, height: 240, transparent: true, frame: false,
     alwaysOnTop: true, resizable: false, hasShadow: false,
+    // 작업 표시줄·Alt+Tab 아이콘 = 누워 있는 우사기 (2026-12-11 사용자). 파일이 없으면(업데이트로 main.js만 받은 컴퓨터) 기본 아이콘
+    ...(fs.existsSync(path.join(__dirname, 'icon.ico')) ? { icon: path.join(__dirname, 'icon.ico') } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   setTop();
   win.loadFile('index.html');
+  // 파일·링크를 창에 끌어다 놓으면 화면이 그 파일로 바뀌던 것 막기 (2026-12-12 출시 전 점검 1번). 같은 화면 새로고침은 그대로
+  win.webContents.on('will-navigate', (e, url) => { if (url !== win.webContents.getURL()) e.preventDefault(); });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));   // 새 창도 안 열림
   win.on('close', e => { if (!quitBacked) { e.preventDefault(); app.quit(); } });   // Alt+F4 등으로 닫아도 끌 때 백업을 거치게
 }
 
@@ -188,6 +193,7 @@ function scanBak(dir, depth, out) {
     else if (e.isDirectory() && depth > 0 && !e.name.startsWith('.')) scanBak(f, depth - 1, out);
   }
 }
+ipcMain.handle('dropbox-has', () => dropboxDirs().length > 0);   // 드롭박스를 쓰는 컴퓨터인지 (2026-12-12 사용자: 드롭박스 칸은 쓰는 사람만)
 // 2026-12-10 사용자: 찾을 폴더를 직접 지정 (dir). 안 정했으면 드롭박스 폴더
 const watchRoots = dir => (dir && fs.existsSync(dir)) ? [dir] : dir ? [] : dropboxDirs();
 ipcMain.handle('dropbox-find', (e, dir) => {
@@ -200,6 +206,31 @@ ipcMain.handle('dropbox-read', (e, f, dir) => {     // 지정한 폴더(또는 �
   const rp = path.resolve(String(f));
   if (!watchRoots(dir).some(r => rp.toLowerCase().startsWith(path.resolve(r).toLowerCase() + path.sep))) throw new Error('드롭박스 폴더 밖');
   return fs.readFileSync(rp, 'utf-8');
+});
+// ☁ 할 일 드롭박스로 맞추기 (2026-12-11 사용자): 드롭박스(또는 지정 폴더)\우사기 일일계획표 동기화\todo-sync.json 을 여러 컴퓨터가 같이 씀.
+// 합치기는 화면 쪽(index.html tsync)에서. 드롭박스가 만든 충돌 사본(todo-sync (… 충돌 …).json 등)도 같이 읽어서 합친 뒤 지움.
+const TS_FILE = 'todo-sync.json', TS_RE = /^todo-sync.*\.json$/i;
+function tsFolder(dir) { const r = watchRoots(dir)[0]; if (!r) return null; const f = path.join(r, '우사기 일일계획표 동기화'); try { fs.mkdirSync(f, { recursive: true }); } catch {} return f; }
+ipcMain.handle('tsync-read', (e, dir) => {
+  const f = tsFolder(dir); if (!f) return null;
+  const files = [];
+  try { for (const n of fs.readdirSync(f)) if (TS_RE.test(n)) { try { files.push({ name: n, text: fs.readFileSync(path.join(f, n), 'utf-8') }); } catch {} } } catch {}
+  return { folder: f, files };
+});
+ipcMain.handle('tsync-write', (e, dir, text, remove) => {
+  const f = tsFolder(dir); if (!f) return false;
+  const tmp = path.join(f, '.todo-sync.tmp');
+  fs.writeFileSync(tmp, text, 'utf-8'); fs.renameSync(tmp, path.join(f, TS_FILE));
+  for (const n of (remove || [])) if (TS_RE.test(n) && n !== TS_FILE) { try { fs.unlinkSync(path.join(f, n)); } catch {} }
+  return true;
+});
+let tsWatcher = null;
+ipcMain.handle('tsync-watch', (e, dir, on) => {
+  try { tsWatcher && tsWatcher.close(); } catch {} tsWatcher = null;
+  if (!on) return null;
+  const f = tsFolder(dir); if (!f) return null;
+  try { tsWatcher = fs.watch(f, (_ev, n) => { if (n && TS_RE.test(n) && win && !win.isDestroyed()) win.webContents.send('tsync-changed'); }); } catch {}
+  return f;
 });
 ipcMain.handle('backup-dir', (e, dir) => shell.openPath(bakDir(dir)));
 ipcMain.handle('backup-where', (e, dir) => bakDir(dir));     // 실제로 쓰일 폴더 경로
@@ -216,8 +247,8 @@ ipcMain.handle('backup-pick-dir', async (e, dir) => {
 // "우사기 일일계획표" 캘린더를 따로 만들어 거기에만 씀. 우리가 만든 일정(extendedProperties usagi=1)만 고치고 지움.
 const crypto = require('crypto'), http = require('http');
 const GB = process.env.USAGI_GCAL_BASE || '';               // 시험용 가짜 구글 주소
-const G = GB ? { auth: GB + 'auth', token: GB + 'token', api: GB + 'calendar/v3', revoke: GB + 'revoke' }
-  : { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', api: 'https://www.googleapis.com/calendar/v3', revoke: 'https://oauth2.googleapis.com/revoke' };
+const G = GB ? { auth: GB + 'auth', token: GB + 'token', api: GB + 'calendar/v3', tasks: GB + 'tasks/v1', revoke: GB + 'revoke' }
+  : { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', api: 'https://www.googleapis.com/calendar/v3', tasks: 'https://tasks.googleapis.com/tasks/v1', revoke: 'https://oauth2.googleapis.com/revoke' };
 const GFILE = () => path.join(app.getPath('userData'), 'google.json');
 const gLoad = () => { try { return JSON.parse(fs.readFileSync(GFILE(), 'utf-8')); } catch { return {}; } };
 const gSave = o => fs.writeFileSync(GFILE(), JSON.stringify(o));
@@ -228,7 +259,7 @@ async function gPost(url, form) {
   if (!r.ok) throw new Error(j.error_description || j.error || ('HTTP ' + r.status));
   return j;
 }
-const gStatus = () => { const g = gLoad(); return { client: !!g.client, linked: !!g.refresh, email: g.email || '', last: g.last || 0, err: g.err || '' }; };
+const gStatus = () => { const g = gLoad(); return { client: !!g.client, linked: !!g.refresh, email: g.email || '', last: g.last || 0, err: g.err || '', tlast: g.tlast || 0, terr: g.terr || '' }; };
 ipcMain.handle('gcal-status', () => gStatus());
 ipcMain.handle('gcal-client', async () => {                 // 구글에서 받은 client_secret_….json 고르기
   win.setAlwaysOnTop(false);
@@ -262,7 +293,7 @@ ipcMain.handle('gcal-login', async () => {
     });
   });
   const url = G.auth + '?' + new URLSearchParams({ client_id: g.client.id, redirect_uri: redirect, response_type: 'code',
-    scope: 'openid email https://www.googleapis.com/auth/calendar', access_type: 'offline', prompt: 'consent',
+    scope: 'openid email https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks', access_type: 'offline', prompt: 'consent',   // tasks = 오늘 할 일 (2026-12-11)
     code_challenge: challenge, code_challenge_method: 'S256', state });
   if (GB) fetch(url).catch(() => {}); else shell.openExternal(url);   // 기본 브라우저에서 로그인
   try {
@@ -271,7 +302,7 @@ ipcMain.handle('gcal-login', async () => {
     if (!t.refresh_token) throw new Error('구글이 로그인 정보를 주지 않았어요. 다시 해 주세요');
     let email = '';
     try { email = JSON.parse(Buffer.from(String(t.id_token).split('.')[1], 'base64url').toString()).email || ''; } catch {}
-    const g2 = gLoad(); g2.refresh = t.refresh_token; g2.email = email; delete g2.err; gSave(g2);
+    const g2 = gLoad(); g2.refresh = t.refresh_token; g2.email = email; g2.scope = t.scope || ''; delete g2.err; delete g2.terr; gSave(g2);
     gAccess = { token: t.access_token, exp: Date.now() + ((t.expires_in || 3600) - 60) * 1000 };
     return gStatus();
   } finally { server.close(); if (win && !win.isDestroyed()) { win.show(); win.focus(); } }
@@ -279,7 +310,7 @@ ipcMain.handle('gcal-login', async () => {
 ipcMain.handle('gcal-logout', async () => {
   const g = gLoad();
   if (g.refresh) fetch(G.revoke + '?token=' + encodeURIComponent(g.refresh), { method: 'POST' }).catch(() => {});
-  delete g.refresh; delete g.email; delete g.calId; delete g.err; gSave(g); gAccess = null;
+  delete g.refresh; delete g.email; delete g.calId; delete g.err; delete g.taskList; delete g.tseen; delete g.terr; gSave(g); gAccess = null;
   return gStatus();
 });
 async function gToken() {
@@ -291,8 +322,8 @@ async function gToken() {
   gAccess = { token: t.access_token, exp: Date.now() + ((t.expires_in || 3600) - 60) * 1000 };
   return gAccess.token;
 }
-async function gApi(method, p, body) {
-  const r = await fetch(G.api + p, { method, headers: { Authorization: 'Bearer ' + await gToken(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+async function gApi(method, p, body, base) {
+  const r = await fetch((base || G.api) + p, { method, headers: { Authorization: 'Bearer ' + await gToken(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 204) return null;
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
@@ -379,8 +410,104 @@ ipcMain.handle('gcal-sync', (e, evs, min, max) => {
   return p;
 });
 
+// 📌 하루 종일 일정 (2026-12-12 사용자: 구글 캘린더에 "오늘 꼭 마칠 일·약속"을 하루 종일로 적어 둠 → 우사기에서도 보고·만들고·고치기)
+//   읽기 = 구글 캘린더 목록에서 켜 둔(selected) 캘린더 전부의 하루 종일 일정(공휴일 포함). 만들기 = 기본 캘린더(primary). 고치기·지우기 = 그 일정의 캘린더(쓰기 권한 있을 때만)
+async function gAllday(min, max) {
+  const lt = d => new Date(d + 'T00:00:00').toISOString();
+  const l = await gApi('GET', '/users/me/calendarList');
+  const cals = (l.items || []).filter(c => c.selected !== false && !c.hidden && !c.deleted);
+  const list = [];
+  for (const c of cals) {
+    let tok = '';
+    for (let n = 0; n < 10; n++) {
+      let r;
+      try { r = await gApi('GET', '/calendars/' + encodeURIComponent(c.id) + '/events?singleEvents=true&maxResults=2500&timeMin=' + encodeURIComponent(lt(min)) + '&timeMax=' + encodeURIComponent(lt(max)) + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); }
+      catch (e) { if (e.status === 403 || e.status === 404) break; throw e; }
+      (r.items || []).forEach(e => { if (e.status === 'cancelled' || !e.start || !e.start.date) return;
+        list.push({ cal: c.id, id: e.id, title: e.summary || '(제목 없음)', start: e.start.date, end: (e.end && e.end.date) || e.start.date, colorId: e.colorId || '', desc: e.description || '', rec: !!e.recurringEventId }); });
+      if (!(tok = r.nextPageToken)) break;
+    }
+  }
+  const uc = gLoad().calId;
+  return { list, cals: cals.map(c => ({ id: c.id, name: c.summaryOverride || c.summary || '', color: c.backgroundColor || '', primary: !!c.primary, usagi: c.id === uc, writable: c.accessRole === 'owner' || c.accessRole === 'writer' })) };
+}
+function gChained(f) { const p = gChain.then(f); gChain = p.catch(() => {}); return p; }
+ipcMain.handle('gcal-allday', (e, min, max) => gChained(() => gAllday(min, max)));
+ipcMain.handle('gcal-allday-save', (e, ev) => gChained(async () => {
+  const body = { summary: ev.title || '', description: ev.desc || '', start: { date: ev.start }, end: { date: ev.end }, colorId: ev.colorId || null };
+  const cal = encodeURIComponent(ev.cal || 'primary');
+  const r = ev.id ? await gApi('PATCH', '/calendars/' + cal + '/events/' + encodeURIComponent(ev.id), body)
+                  : await gApi('POST', '/calendars/' + cal + '/events', body);
+  return { id: r.id, cal: ev.cal || 'primary' };
+}));
+ipcMain.handle('gcal-allday-del', (e, cal, id) => gChained(async () => {
+  try { await gApi('DELETE', '/calendars/' + encodeURIComponent(cal || 'primary') + '/events/' + encodeURIComponent(id)); } catch (er) { if (er.status !== 404 && er.status !== 410) throw er; }
+  return true;
+}));
+
+// 📋 구글 Tasks로 오늘 할 일 (2026-12-11 사용자: 폰에서도 오늘 할 일 보고 체크). "우사기 오늘 할 일" 목록 하나.
+// 연결은 할 일 쪽에 둠: item.gt = 구글 task id (드롭박스로 다른 컴퓨터에도 감). 구글에서 만든·이쪽이 넣은 할 일의 id = 'g'+해시(task id) → 두 컴퓨터가 같은 id.
+// 내용이 다르면 나중에 고친 쪽(구글 updated vs 할 일 u). 오늘 목록에서 빠진 할 일(완료 보관·지난 할 일·지움) → 구글에서도 지움.
+// 구글에만 있는(폰에서 새로 만든) 안 끝낸 할 일 → 오늘 할 일로. tseen = 이 컴퓨터가 본 task id (빠진 것인지 새 것인지 가리려고)
+const gTid = tid => 'g' + crypto.createHash('sha1').update(String(tid)).digest('hex').slice(0, 12);
+const tApi = (m, p, b) => gApi(m, p, b, G.tasks);
+async function gTaskList() {
+  const g = gLoad();
+  if (g.taskList) { try { await tApi('GET', '/users/@me/lists/' + encodeURIComponent(g.taskList)); return g.taskList; } catch (e) { if (e.status !== 404 && e.status !== 410) throw e; } }
+  const l = await tApi('GET', '/users/@me/lists?maxResults=100');
+  const f = (l.items || []).find(x => x.title === '우사기 일일실행목록');
+  const id = f ? f.id : (await tApi('POST', '/users/@me/lists', { title: '우사기 일일실행목록' })).id;
+  const g2 = gLoad(); g2.taskList = id; g2.tseen = {}; gSave(g2); return id;
+}
+async function gTaskSync(items, allGt) {
+  const L = encodeURIComponent(await gTaskList()), byT = {};
+  let pt = '';
+  do {
+    const q = new URLSearchParams({ maxResults: '100', showCompleted: 'true', showHidden: 'true' }); if (pt) q.set('pageToken', pt);
+    const j = await tApi('GET', '/lists/' + L + '/tasks?' + q);
+    for (const t of (j.items || [])) if (!t.deleted && !t.parent) byT[t.id] = t;
+    pt = j.nextPageToken || '';
+  } while (pt);
+  const g0 = gLoad(), seen = g0.tseen || {}, ref = new Set(allGt || []), out = { set: [], pulls: [], dels: [], adds: [] };
+  const body = it => ({ title: it.text || '', notes: it.note || '', status: it.done ? 'completed' : 'needsAction', ...(it.done ? {} : { completed: null }) });
+  const same = (t, it) => (t.title || '') === (it.text || '') && (t.notes || '') === (it.note || '') && (t.status === 'completed') === !!it.done;
+  for (const it of items) {
+    const T = it.gt && byT[it.gt];
+    if (T) {
+      delete byT[it.gt]; seen[it.gt] = 1;
+      if (!same(T, it)) {
+        if (+new Date(T.updated || 0) > (it.u || 0)) out.pulls.push({ id: it.id, text: T.title || '', note: T.notes || '', done: T.status === 'completed' });
+        else await tApi('PATCH', '/lists/' + L + '/tasks/' + T.id, body(it));
+      }
+    } else if (it.gt) { out.dels.push(it.id); delete seen[it.gt]; }               // 폰에서 지움
+    else {
+      // 이름이 같고 아직 아무 할 일과도 안 이어진 task가 있으면 그것과 잇기 (다른 컴퓨터가 방금 넣었거나 폰에서 같은 걸 적은 경우 → 겹치지 않게)
+      const tw = Object.values(byT).find(t => !seen[t.id] && !ref.has(t.id) && (t.title || '').trim() === (it.text || '').trim());
+      if (tw) { delete byT[tw.id]; seen[tw.id] = 1; out.set.push({ id: it.id, newId: gTid(tw.id), gt: tw.id }); if (!same(tw, it)) await tApi('PATCH', '/lists/' + L + '/tasks/' + tw.id, body(it)); }
+      else { const r = await tApi('POST', '/lists/' + L + '/tasks', body(it)); seen[r.id] = 1; out.set.push({ id: it.id, newId: gTid(r.id), gt: r.id }); }
+    }
+  }
+  for (const T of Object.values(byT)) {
+    if (ref.has(T.id) || seen[T.id]) { await tApi('DELETE', '/lists/' + L + '/tasks/' + T.id).catch(e => { if (e.status !== 404 && e.status !== 410) throw e; }); delete seen[T.id]; }   // 오늘 목록에서 빠짐
+    else if (T.status !== 'completed' && (T.title || '').trim()) { seen[T.id] = 1; out.adds.push({ id: gTid(T.id), gt: T.id, text: T.title.trim(), note: T.notes || '', done: false }); }   // 폰에서 새로 만듦
+  }
+  const g = gLoad(); g.tseen = seen; g.tlast = Date.now(); delete g.terr; gSave(g);
+  return out;
+}
+ipcMain.handle('gtask-sync', (e, items, allGt) => {
+  const p = gChain.then(() => gTaskSync(items, allGt)).catch(err => {
+    const g = gLoad(); const m = String(err.message || err);
+    g.terr = /insufficient|scope|PERMISSION_DENIED/i.test(m) && !/has not been used|disabled/i.test(m) ? '할 일 권한이 없어요 · [다시 로그인]을 눌러 주세요'
+      : /has not been used|disabled|accessNotConfigured/i.test(m) ? '구글 Cloud에서 Tasks API를 켜 주세요' : m;
+    gSave(g); throw new Error(g.terr); });
+  gChain = p.catch(() => {});
+  return p;
+});
+
 // 튕겨도 덜 잃게: 저장한 내용(localStorage)을 10초마다 디스크에 씀
 app.whenReady().then(() => setInterval(() => { try { session.defaultSession.flushStorageData(); } catch {} }, 10000));
+// 저장하면 1초 안에 디스크로 (2026-12-12 출시 전 점검 2번: 강제로 꺼지면 마지막 10초가 사라지던 것). 화면이 저장 뒤 1초 모아서 알림
+ipcMain.on('flush-storage', () => { try { session.defaultSession.flushStorageData(); } catch {} });
 app.on('before-quit', e => {
   if (!quitBacked && win && !win.isDestroyed()) {          // 먼저 백업하고 다시 끄기
     e.preventDefault();
@@ -437,4 +564,34 @@ ipcMain.handle('update-apply', async () => {
   return { ok: true, version: v.version };
 });
 app.whenReady().then(create);
+
+// ---------- 코드가 바뀌면 알림 (2026-12-11 사용자: 껐다 켜지 않아도 반영, 공용 템플릿과 같은 방식) ----------
+// 이 폴더의 코드 파일이 바뀌면 창에 알림만 보냄. 사용자가 버튼을 눌러야 반영 (저절로 바뀌지 않음)
+//   index.html · preload.js → 'reload'(창 새로고침)   main.js · package.json → 'restart'(다시 시작)
+// 2026-12-12 사용자: 고치는 중간마다 말고 클로드 일이 다 끝났을 때 한 번만 → 이 프로그램 폴더에 git이 있으면(만드는 컴퓨터) 파일이 바뀐 건 기억만 하고,
+//   commit이 생기면(.git/logs/HEAD가 바뀜 = 한 가지 일을 끝낼 때마다 commit함) 그때 알림. git이 없으면(나눠 받은 컴퓨터) 예전처럼 바로.
+const CODE_FILES = new Set(['index.html', 'preload.js', 'main.js', 'package.json']);
+let codeKind = null, codeTimer = null;
+const GIT_DIR = path.resolve(__dirname, '..', '..', '..', '.git');
+const gitMode = fs.existsSync(path.join(GIT_DIR, 'logs', 'HEAD'));
+const sendCode = () => { if (codeKind && win && !win.isDestroyed()) win.webContents.send('code-changed', codeKind); codeKind = null; };
+app.whenReady().then(() => {
+  try {
+    fs.watch(__dirname, (_evt, f) => {
+      if (!f || !CODE_FILES.has(path.basename(f))) return;
+      const k = (f === 'main.js' || f === 'package.json') ? 'restart' : 'reload';
+      if (codeKind !== 'restart') codeKind = k;
+      if (!gitMode) { clearTimeout(codeTimer); codeTimer = setTimeout(sendCode, 700); }
+    });
+    if (gitMode) fs.watch(path.join(GIT_DIR, 'logs'), (_evt, f) => {
+      if (f !== 'HEAD') return;
+      clearTimeout(codeTimer); codeTimer = setTimeout(sendCode, 1500);   // commit이 끝나고 조금 뒤
+    });
+  } catch (e) { console.warn('code watch unavailable', e); }
+});
+ipcMain.handle('code-relaunch', async () => {
+  try { await quitBackup(); } catch {}
+  try { await session.defaultSession.flushStorageData(); } catch {}
+  quitBacked = true; app.relaunch(); app.exit(0);
+});
 app.on('window-all-closed', () => app.quit());
