@@ -26,6 +26,20 @@
   .main{display:flex;flex-direction:column;align-items:center}
   #usagi{width:80px;height:80px;object-fit:contain;cursor:pointer}
   #usagi:active{transform:scale(.95)}
+  /* 지금 할 세부 할 일 · 시작 신호 (2026-12-12 사용자: 세부 할 일 = 일정 시간 안에서 시간 나누기, 만약 ~하면 → ~한다) */
+  #cuepop.on{border-color:#f3d98a;background:#fffdf3}
+  #subnow{display:none;width:100%;max-width:300px;margin:2px auto 3px;font-size:12px;color:var(--ink)}
+  #subnow.on{display:block}
+  .mini #subnow{display:none!important}
+  #subnow .sncue{padding:4px 8px;margin-bottom:3px;border-radius:9px;background:#fff6d8;font-size:11.5px;line-height:1.35;text-align:center;word-break:keep-all}
+  #subnow .sncue b{font-weight:800}
+  #subnow .snrow{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 9px;border-radius:10px;background:rgba(255,255,255,.75);border:1px solid var(--line)}
+  #subnow .snt{flex:1;min-width:0;text-align:left}
+  #subnow .snt small{display:block;font-size:10.5px;color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums}
+  #subnow .snt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+  #subnow .snok{flex-shrink:0;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid #9fcbe6;background:#fff;color:#6aa9d2;font-size:11px;font-weight:800;cursor:pointer;line-height:1}
+  #subnow .snok:hover{background:#e6f3fb}
+  #subnow .snnext{margin-top:2px;font-size:11px;color:var(--sub);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #task{font-size:14px;font-weight:700;margin-top:2px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3;max-width:100%}
   #task.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .info{max-width:100%;min-width:0;text-align:center;align-self:stretch}
@@ -119,14 +133,14 @@
   #wcolors button.on{box-shadow:0 0 0 2px var(--ink)}
   #wcolors input{width:26px;height:24px;padding:0;border:none;background:none;cursor:pointer}
   #wcolors.off{opacity:.4;pointer-events:none}
-  #warnpop{display:none;position:absolute;z-index:30;left:10px;right:10px;top:8px;padding:9px 34px 9px 12px;border-radius:14px;background:#fff;
+  #warnpop,#cuepop{display:none;position:absolute;z-index:30;left:10px;right:10px;top:8px;padding:9px 34px 9px 12px;border-radius:14px;background:#fff;
            border:1.5px solid var(--warnl, #f5bcc6);box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:13px;line-height:1.35;cursor:default}
-  #warnpop.on{display:block;animation:wpin .25s ease-out}
+  #warnpop.on,#cuepop.on{display:block;animation:wpin .25s ease-out}
   @keyframes wpin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
-  #warnpop small{display:block;font-size:11px;color:var(--sub);font-weight:600}
-  #warnpop b{font-weight:800}
-  #warnpop button{position:absolute;right:8px;top:8px;border:none;background:none;font:inherit;font-size:12px;color:var(--sub);cursor:pointer}
-  .mini #warnpop{left:4px;right:4px;top:4px;padding:6px 26px 6px 9px;font-size:12px}
+  #warnpop small,#cuepop small{display:block;font-size:11px;color:var(--sub);font-weight:600}
+  #warnpop b,#cuepop b{font-weight:800}
+  #warnpop button,#cuepop button{position:absolute;right:8px;top:8px;border:none;background:none;font:inherit;font-size:12px;color:var(--sub);cursor:pointer}
+  .mini #warnpop,.mini #cuepop{left:4px;right:4px;top:4px;padding:6px 26px 6px 9px;font-size:12px}
   #trim .trbtns button{flex:1;white-space:nowrap;padding-left:4px;padding-right:4px}
   /* 작게 모드 */
   .mini #wrap{margin:0;width:210px;padding:6px}
@@ -387,6 +401,20 @@
   .smin::-webkit-inner-spin-button,.smin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   .smin:focus{border-color:var(--on)}
   .smin:placeholder-shown{border-style:dashed;color:#b0a69e}
+  #bked .bkcue input{flex:1;min-width:0;font:inherit;font-size:12px;border:none;outline:none;background:transparent;color:var(--ink);padding:2px 0}
+  #bkcuet{flex-shrink:1;min-width:0;max-width:45%;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bkbar{display:none;padding:2px 2px 6px}
+  #bkbar.on{display:block}
+  #bkbar .bbar{position:relative;display:flex;height:9px;border-radius:5px;background:#efeae2;overflow:hidden}
+  #bkbar .bbar span{height:100%;background:var(--bb);border-right:1.5px solid #fff;box-sizing:border-box}
+  #bkbar .bbar span:nth-child(even){opacity:.6}
+  #bkbar .bbar span.dn{opacity:.25}
+  #bkbar .bbar span.over{background:#f0a35e;opacity:1}
+  #bkbar .bbtxt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:#8a817a}
+  #bkbar .bbtxt .ov{color:#d9822b;font-weight:700}
+  #bkbar .bbtxt button{border:1px solid #e2dbd0;background:#fff;border-radius:7px;font:inherit;font-size:10.5px;color:#6a625b;padding:1px 6px;cursor:pointer}
+  #bkbar .bbtxt button:hover{background:#f6f2ec}
+  .bksub .bkst{flex-shrink:0;font-size:10px;color:#a0968f;font-variant-numeric:tabular-nums;white-space:nowrap}
   .rtsum,.bksum{display:flex;align-items:center;gap:6px;font-size:11px;color:#8a817a;padding:3px 0 0 15px}
   .bksum{padding:5px 2px 2px}
   .bsmin{font-size:.85em;color:var(--sub);font-weight:600}
@@ -602,9 +630,11 @@
   .blk.tiny .bmeta{order:3;margin-top:0}
   .blk.short .bt{padding-top:0}
   /* 짧은 일정: 위 줄 시각, 아래 줄 이름 + ☑ 0/5 → 아래 일정과 글자가 안 겹침 (2026-12-10 사용자) */
-  .blk.short:not(.tiny) .bt{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
-  .blk.short:not(.tiny) .bt small{flex-basis:100%}
-  .blk.short:not(.tiny) .bt b{flex:0 1 auto;min-width:0;max-width:calc(100% - 58px)}
+  /* 짧은 일정 = 위 줄 시각, 아래 줄 이름 + ☑ (2026-12-12: 좁으면 ☑ 줄이 셋째 줄로 넘어가 반쯤 잘려 보이던 것 → 줄바꿈 없이 이름이 줄어듦) */
+  .blk.short:not(.tiny) .bt{display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-content:start;align-items:center;column-gap:4px}
+  .blk.short:not(.tiny) .bt small{grid-column:1/-1}
+  .blk.short:not(.tiny) .bt b{min-width:0}
+  .blk .bmeta{white-space:nowrap}
   .blk.short:not(.tiny) .bmeta{flex-shrink:0;margin-top:0;padding:0 4px}
   .blk:not(.open) .bt{max-height:100%;overflow:hidden}
   /* 짧은 일정(높이 28px 아래): 이름 · 시각을 한 줄로, 글자·아이콘 작게 */
@@ -615,6 +645,11 @@
   .blk.micro .bp i{display:none}
   .blk.micro .bt b{font-size:10.5px;line-height:1}
   .blk.micro .bt small{display:none}
+  /* 아주 짧은 일정에서 글자가 반쯤 잘려 보이지 않게 (2026-12-12 사용자: 글이 겹치거나 잘리면 안 됨) */
+  .blk.tiny .bmeta{padding:0 3px;line-height:1;font-size:10px;height:14px;overflow:hidden;align-self:center;white-space:nowrap;flex-shrink:0}
+  .blk.tiny .bmeta *{line-height:1;font-size:inherit}
+  .blk.micro .bmeta{display:none}
+  .blk.nano .bt{visibility:hidden}
   .blk.now .bp{background:var(--bc);box-shadow:inset 0 0 0 2px var(--bb)}
   .blk.now .bt b{font-weight:800}
   /* 고치는 중인 일정: 알약을 실선 테두리 + 아이콘으로 (2026-12-09 사용자) */
@@ -622,6 +657,22 @@
   .blk.editing .bp .bf{display:none}
   .blk.editing .bp i{filter:brightness(0);opacity:.5}
   .blk.noname .bt b{color:var(--sub);font-weight:600}
+  /* 일정 크기 1버전 (2026-12-12 사용자: 아이콘이 큼 → 예전 크기로 고를 수 있게). 2026-12-10 '크게' 전 값 그대로, body.bk1 */
+  body.bk1 .tlspine{left:60px}
+  body.bk1 .tlgap{left:86px}
+  body.bk1 .blk .bp{width:34px;border-radius:17px}
+  body.bk1 .blk .bp i{font-size:16px}
+  body.bk1 .blk .bt small{font-size:10.5px}
+  body.bk1 .blk .bt b{font-size:13px}
+  body.bk1 .blk .bmeta{font-size:10.5px}
+  body.bk1 .blk.tiny .bt b{font-size:11.5px}
+  body.bk1 .blk.tiny .bt small{font-size:9.5px}
+  body.bk1 .blk.tiny .bp i{font-size:11px}
+  body.bk1 .blk.micro .bt b{font-size:10px}
+  body.bk1 .blk .bh{width:34px}
+  body.bk1 .blk .bh::after{left:9px}
+  body.bk1 .blk .bdone{width:18px;height:18px;top:8px}
+  body.bk1 .blk.short .bdone,body.bk1 .blk.tiny .bdone,body.bk1 .blk.micro .bdone{top:50%;margin-top:-9px}
   .blk .bh{position:absolute;left:0;width:42px;bottom:0;height:8px;cursor:ns-resize;z-index:1}
   .blk .bh::after{content:'';position:absolute;left:13px;bottom:2px;width:16px;height:3px;border-radius:2px;background:#fff;opacity:0}
   .blk:hover .bh::after{opacity:.8}
@@ -865,7 +916,7 @@
   </div>
   <div class="main">
     <img id="usagi" alt="" draggable="false">
-    <div class="info"><div id="task">-</div><div id="time">--:--</div><div id="next"></div><div id="adtoday"></div></div>
+    <div class="info"><div id="task">-</div><div id="time">--:--</div><div id="subnow"></div><div id="next"></div><div id="adtoday"></div></div>
   </div>
   <div id="side">
     <div class="sechead tlhead">
@@ -882,6 +933,7 @@
     <div id="cvbody"></div>
   </div>
   <div id="warnpop"><small>⏰ 5분 뒤 시작</small><b></b><button title="닫기">✕</button></div>
+  <div id="cuepop"><small>⚡ 시작 신호</small><b></b><button title="닫기">✕</button></div>
   <div id="codepop"><b>✨ 업데이트됐어요</b><span><button class="pill small on" id="codego">새로고침</button><button class="pill small" id="codelater">나중에</button></span></div>
   <div id="updone"><b></b><ul></ul><span><button class="pill small on" id="updok">확인</button></span></div>
   <div id="updpop"><b></b><small></small><span><button class="pill small on" id="updgo">업데이트</button><button class="pill small" id="updlater">나중에</button></span></div>
@@ -910,8 +962,10 @@
       <div class="bkcard">
         <label class="bkline"><span class="bkli">📅</span><input type="date" id="bkdate"></label>
         <button class="bkline bktrow" id="bktrow" title="시간 · 길이 고치기"><span class="bkli">🕒</span><span id="bktimetxt"></span><span id="bkend"></span></button>
+        <label class="bkline bkcue" title="만약 ~하면 → 첫 할 일을 한다 (실행 의도). 일정이 시작될 때 알려 줘요"><span class="bkli">⚡</span><input id="bkcue" placeholder="시작 신호: 만약 ~하면 (예: 알람을 끄면)" autocomplete="off"><span id="bkcuet"></span></label>
       </div>
       <div class="bkcard">
+        <div id="bkbar"></div>
         <div id="bksubs"></div>
         <div class="bkline bksadd"><span class="bksq"></span><input id="bksubin" placeholder="하위 할 일 추가 (엔터)" autocomplete="off"></div>
         <textarea id="bknote" rows="2" placeholder="메모, 링크, 기억할 것…"></textarea>
@@ -988,6 +1042,8 @@
       <div class="lbl" style="margin-top:10px">이름에 맞춰 자동으로 <span class="sub2">할 일 · 일정 · 루틴 (끄면 ✏️ · 하늘색, 직접 고른 건 그대로)</span></div>
       <label class="chk"><input type="checkbox" id="autoic"><span>아이콘</span></label>
       <label class="chk"><input type="checkbox" id="autocol"><span>색</span></label>
+      <div class="lbl" style="margin-top:10px">시간줄 일정 크기 <span class="sub2">알약·아이콘·글자</span></div>
+      <div id="bksz"></div>
     </div>
     <div class="pane" id="p-ntf">
       <div class="lbl">시작 전 알림 <span class="sub2">다음 일정 5분 전</span></div>
@@ -1600,24 +1656,25 @@ function renderTL(){
     const hd=document.createElement('div'); hd.className='bh'; hd.title='끌어서 길이 바꾸기';
     t.append(sm, nb);
     const subs=x.subs||[];
-    if(subs.length || x.note){                      // ☑ 0/4 📝 ⌃ : 누르면 하위 할 일·메모 펼치기 (2026-12-10 사용자: Structured처럼)
+    if(subs.length || x.note || x.cue){                      // ☑ 0/4 📝 ⌃ : 누르면 하위 할 일·메모 펼치기 (2026-12-10 사용자: Structured처럼)
       const mt=document.createElement('button'); mt.className='bmeta'; mt.title=x.open?'접기':'하위 할 일 · 메모 펼치기';
-      mt.innerHTML=(subs.length?'<span class="bmc">☑ '+subs.filter(q=>q.done).length+'/'+subs.length+'</span>':'')+(x.note?'<span>📝</span>':'')+'<span class="bmar">'+(x.open?'⌃':'⌄')+'</span>';
+      mt.innerHTML=(subs.length?'<span class="bmc">☑ '+subs.filter(q=>q.done).length+'/'+subs.length+'</span>':'')+(x.note?'<span>📝</span>':'')+(x.cue?'<span>⚡</span>':'')+'<span class="bmar">'+(x.open?'⌃':'⌄')+'</span>';
       mt.onclick=e=>{ e.stopPropagation(); x.open=!x.open; saveBlocks(); renderTL(); };
       t.append(mt);
       if(x.open){
         const L=document.createElement('div'); L.className='bsubs';
-        subs.forEach(st=>{ const r=document.createElement('div'); r.className='bsub'+(st.done?' done':'');
+        const pl=subPlan(x); if(x.cue){ const c=document.createElement('div'); c.className='bnote'; c.textContent='⚡ 만약 '+x.cue+' → '+cueThen(x); L.append(c); }
+        subs.forEach((st,k)=>{ const r=document.createElement('div'); r.className='bsub'+(st.done?' done':'');
           const q=document.createElement('span'); q.className='bsq'; q.textContent=st.done?'✓':'';
           const tt=document.createElement('span'); tt.textContent=st.text;
-          if(st.min){ const mm=document.createElement('small'); mm.className='bsmin'; mm.textContent=durTxt(st.min); tt.append(' ', mm); }
+          if(st.min){ const mm=document.createElement('small'), sl=pl[k]; mm.className='bsmin'; mm.textContent=(sl?hm12(sl.a)+' · ':'')+durTxt(st.min); tt.append(' ', mm); }
           r.onclick=e=>{ e.stopPropagation(); st.done=!st.done; playFor(st.done?'done':'undo'); schChanged(); };
           r.append(q,tt); L.append(r); });
         if(x.note){ const n=document.createElement('div'); n.className='bnote'; n.textContent=x.note; L.append(n); }
         t.append(L);
       }
     }
-    if(x.open && (subs.length || x.note)) el.classList.add('open');
+    if(x.open && (subs.length || x.note || x.cue)) el.classList.add('open');
     if(el.classList.contains('open')){ el.style.left='43px'; el.style.width='calc(100% - 47px)'; }   // 펼치면 겹친 일정이 있어도 넓게
     // ○ 완료 동그라미 (2026-12-10 사용자: Structured처럼 일정도 완료 체크)
     const dn=document.createElement('button'); dn.className='bdone'; dn.title=x.done?'완료 취소':'완료';
@@ -1642,7 +1699,8 @@ function placeBlk(el, x, a=tlRange.a, now=tlNow()){
   const h=Math.max(10, x.d*PX-2);   // 실제 길이만큼 (2026-12-10 사용자: 작게 보면 최소 28px 때문에 다음 일정과 겹쳤음)
   el.style.top=((x.s-a)*PX+8)+'px'; el.style.height=h+'px';
   if(el.classList.contains('open')){ el.style.height='auto'; el.style.minHeight=h+'px'; el.querySelector('.bp').style.height=h+'px'; }   // 펼치면 글이 길어져도 알약은 시간 길이 그대로
-  el.classList.toggle('short', h<(el.querySelector('.bmeta')?62:46)); el.classList.toggle('tiny', h<32); el.classList.toggle('micro', h<18);   // ☑ 줄이 있으면 3줄이 안 들어가는 높이부터 2줄로
+  const v1=document.body.classList.contains('bk1');   // 일정 크기 1버전은 예전 높이 기준 (글자가 작아서 더 낮아도 들어감)
+  el.classList.toggle('short', h<(el.querySelector('.bmeta')?(v1?56:62):(v1?40:46))); el.classList.toggle('tiny', h<(v1?30:32)); el.classList.toggle('micro', h<(v1?16:18)); el.classList.toggle('nano', h<13);   // ☑ 줄이 있으면 3줄이 안 들어가는 높이부터 2줄로
   const isNow = x.s<=now && now<x.s+x.d;
   el.classList.toggle('past', x.s+x.d<=now); el.classList.toggle('now', isNow);
   el.querySelector('.bf').style.height = isNow ? ((now-x.s)/x.d*100)+'%' : '0';      // 지금 일정은 지난 만큼 알약이 차오름
@@ -1898,7 +1956,7 @@ $('tlsleep').onclick = () => {                    // 💤 지난번 수면 시�
   const ls=(localStorage.getItem('lastSleep')||'01:00').split(':'), v=(+ls[0])*60+(+ls[1]||0);
   const at = tlRange.a + v;                       // 지금 보는 날짜에 (2026-12-09 사용자: 그날 수면이 안 떠서 아쉬움). 시각은 고치기 창에서
   const b=newBlock('수면', at, +(localStorage.getItem('lastSleepD')||480));
-  blocks.push(b); schChanged(); scrollToBlk(b); openBked(b);
+  scrollToBlk(b); openBked(b, true, true); renderTL();   // 바로 넣지 않고 임시 일정 창: 시각·길이를 정하고 [일정에 넣기] (2026-12-12 사용자)
 };
 // 일정 칸 가로폭 (localStorage schW, 200px ~ 화면에 들어가는 만큼). 창은 오른쪽으로 넓어짐
 const SCHW0 = 227; let schW = SCHW0;
@@ -2034,14 +2092,44 @@ function fillBked(){
   renderTp(); renderSubs(bkObj!==lastSubsOf); lastSubsOf=bkObj;
   if(bkDraft && !bkFrom && viewMode==='day') renderTL();   // 새 일정 점선 자리도 따라감
   if(document.activeElement!==$('bknote')) $('bknote').value=x.note||'';
+  if(document.activeElement!==$('bkcue')) $('bkcue').value=x.cue||'';
+  $('bked').querySelector('.bkcue').style.display = bkFrom ? 'none' : ''; renderCueT();
   if($('bkpick').classList.contains('on')) renderPick();
 }
 // 하위 할 일 (2026-12-10 사용자, 잠깐 뺐다가 되살림): x.subs=[{text, done}], 적은 순서대로
 let lastSubsOf=null;
+// 세부 할 일 = 일정 시간 안에서 시간 나누기 (2026-12-12 사용자: 할 일 세분화). 분을 적은 세부 할 일은 일정 시작부터 적은 순서대로 시각을 받음 (분 없는 건 시각 없음)
+function subPlan(x){ let t=x.s; return (x.subs||[]).map(q=>{ if(!q.min) return null; const r={a:t, b:t+q.min}; t+=q.min; return r; }); }
+// 남은 시간 나누기: 분이 없는 안 끝낸 세부 할 일에 (일정 길이 - 적은 분 합계)를 똑같이 (5분 단위, 모자라면 1분 단위)
+function splitRest(x){
+  const subs=x.subs||[], used=subs.reduce((a,q)=>a+(q.min||0),0), rest=x.d-used, tg=subs.filter(q=>!q.min && !q.done);
+  if(rest<=0 || !tg.length) return false;
+  const unit = rest >= tg.length*5 ? 5 : 1, each=Math.floor(rest/tg.length/unit)*unit; if(!each) return false;
+  let left=rest-each*tg.length; tg.forEach(q=>{ q.min=each; if(left>=unit){ q.min+=unit; left-=unit; } });
+  return true;
+}
+function renderSubBar(){
+  const x=bkObj, box=$('bkbar'); box.textContent=''; const subs=(x&&x.subs)||[];
+  const used=subs.reduce((a,q)=>a+(q.min||0),0);
+  box.classList.toggle('on', !!subs.length);
+  if(!subs.length) return;
+  const bar=document.createElement('div'); bar.className='bbar'; const tot=Math.max(x.d, used)||1;
+  subs.forEach(q=>{ if(!q.min) return; const sp=document.createElement('span'); sp.style.width=(q.min/tot*100)+'%'; if(q.done) sp.className='dn'; sp.title=q.text+' · '+durTxt(q.min); bar.append(sp); });
+  if(used>x.d){ const ov=document.createElement('span'); ov.className='over'; ov.style.width=((used-x.d)/tot*100)+'%'; ov.title='일정보다 '+durTxt(used-x.d)+' 넘침'; bar.append(ov); }
+  const tx=document.createElement('div'); tx.className='bbtxt';
+  const rest=x.d-used, tg=subs.filter(q=>!q.min && !q.done).length;
+  const t1=document.createElement('span'); t1.textContent='계획 '+(used?durTxt(used):'0분')+' / '+(bkFrom?'걸리는 시간 ':'일정 ')+durTxt(x.d);
+  tx.append(t1);
+  if(rest>0){ const t2=document.createElement('span'); t2.textContent='· 남은 '+durTxt(rest); tx.append(t2); }
+  else if(rest<0){ const t2=document.createElement('span'); t2.className='ov'; t2.textContent='· '+durTxt(-rest)+' 넘쳐요'; tx.append(t2); }
+  if(rest>0 && tg){ const b=document.createElement('button'); b.textContent='⚖ 남은 시간 나누기'; b.title='분을 안 적은 세부 할 일 '+tg+'개에 남은 시간을 똑같이';
+    b.onclick=()=>{ if(splitRest(x)){ bkTouched=true; schChanged(); renderSubs(true); } }; tx.append(b); }
+  box.append(bar, tx);
+}
 function renderSubs(force){
   const x=bkObj, box=$('bksubs');
   if(!force && box.contains(document.activeElement)) return;   // 하위 할 일 이름을 쓰는 중이면 다시 그리지 않음 (글자 칸이 사라지지 않게)
-  box.textContent=''; if(!x) return;
+  box.textContent=''; if(!x){ renderSubBar(); return; } const pl=subPlan(x);
   (x.subs||[]).forEach((st,i)=>{
     const r=document.createElement('div'); r.className='bksub'+(st.done?' done':'');
     const g=document.createElement('span'); g.className='bkgr'; g.textContent='⋮⋮'; g.title='끌어서 순서 바꾸기';
@@ -2069,14 +2157,20 @@ function renderSubs(force){
         renderSubs(true); };
     });
     const mn=minIn(st.min, v=>{ if(v) st.min=v; else delete st.min; bkTouched=true; schChanged(); renderSubs(true); });
-    r.append(g,q,t,mn,d); box.append(r);
+    const sl=pl[i], tm=document.createElement('span'); tm.className='bkst';
+    if(sl && !bkFrom){ tm.textContent=hm12(sl.a)+'–'+hm12(sl.b); tm.title='이 시간에 하기 (일정 시작부터 적은 순서대로)'; }
+    r.append(g,q,t,tm,mn,d); box.append(r);
   });
-  const sum=(x.subs||[]).reduce((a,q)=>a+(q.min||0), 0);
-  if(sum){ const sr=document.createElement('div'); sr.className='bksum'; sr.textContent='합계 '+durTxt(sum)+(sum>x.d ? ' · 일정보다 '+durTxt(sum-x.d)+' 길어요' : ''); box.append(sr); }
+  renderSubBar(); renderCueT();
 }
 $('bksubin').addEventListener('keydown', e => { if(e.key!=='Enter' || e.isComposing) return; e.preventDefault(); e.stopPropagation();
   const x=bkObj, v=$('bksubin').value.trim(); if(!x || !v) return;
   (x.subs ||= []).push({text:v, done:false}); $('bksubin').value=''; bkTouched=true; renderSubs(true); schChanged(); });
+// ⚡ 시작 신호 (2026-12-12 사용자: "만약 ~하면 → ~한다" 실행 의도). x.cue, 일정이 시작될 때 알림 + 캐릭터 아래에 보여 줌
+function cueThen(x){ const f=(x.subs||[]).find(q=>!q.done); return f ? f.text : (x.name||'일정 시작'); }
+function renderCueT(){ const x=bkObj, el=$('bkcuet'); if(!el) return; el.textContent = x && x.cue ? '→ '+cueThen(x) : ''; }
+$('bkcue').addEventListener('keydown', e => { e.stopPropagation(); if(e.key==='Enter' && !e.isComposing) $('bkcue').blur(); });
+$('bkcue').addEventListener('input', () => { const x=bkObj; if(!x) return; const v=$('bkcue').value.trim(); if(v) x.cue=v; else delete x.cue; bkTouched=true; renderCueT(); schChanged(); });
 $('bknote').addEventListener('input', () => { const x=bkObj; if(!x) return; const v=$('bknote').value; if(v.trim()) x.note=v; else delete x.note; bkTouched=true; schChanged(); });
 $('bkdate').addEventListener('change', () => { const x=bkObj, v=$('bkdate').value; if(!x || !v) return;
   x.s = dayOff(v) + (x.s - dayOfS(x.s)); bkTouched=true; fillBked(); schChanged();
@@ -2371,8 +2465,31 @@ function tick(){
   $('next').textContent = next ? (warn?'곧 시작: ':'다음: ')+next.name : '오늘 일정 끝';
   if(prevRem!==null && prevRem>300 && warn){ if(!sndOff('warn')){ playFor('warn'); playGifOnce(); } showWarnPop(next); }
   // 일정이 시작될 때만 (2026-12-09: 겹친 일정이 끝나 앞 일정으로 돌아올 때도 울려서 두 번 들렸음 → 시작 시각을 막 지난 일정만, 한 번씩)
-  if(lastIdx!==null && cur && cur.id!==lastIdx && nowS-cur.t*60 < 90 && !alerted.has(cur.id+'@'+cur.t)){ alerted.add(cur.id+'@'+cur.t); alertFx(); }
+  if(lastIdx!==null && cur && cur.id!==lastIdx && nowS-cur.t*60 < 90 && !alerted.has(cur.id+'@'+cur.t)){ alerted.add(cur.id+'@'+cur.t); alertFx(); const cb=blocks.find(b=>b.id===cur.id); if(cb && cb.cue) showCuePop(cb); }
+  renderSubNow(cur, now);
   prevRem=nrem; lastIdx=cur ? cur.id : '';
+}
+// 캐릭터·타이머 아래 "지금 할 세부 할 일 · 남은 시간" (2026-12-12 사용자: 큰 일정 대신 지금 할 작은 일 하나). 안 끝낸 첫 세부 할 일, 남은 시간 = 그 몫이 끝날 때까지
+var snSig='';   // var: 켤 때 tick이 먼저 불림 (TDZ 피함)
+function renderSubNow(cur, now){
+  const box=$('subnow'), x=cur && blocks.find(b=>b.id===cur.id), subs=(x&&x.subs)||[];
+  const i=subs.findIndex(q=>!q.done), anyDone=subs.some(q=>q.done);
+  const showCue = x && x.cue && !anyDone && (subs.length || now-x.s < 15);     // 시작 신호는 아직 아무것도 안 했을 때만 (세부 할 일이 없으면 처음 15분)
+  if(!x || (i<0 && !showCue)){ if(snSig){ snSig=''; box.classList.remove('on'); box.textContent=''; fit(); } return; }
+  const st=subs[i], sl=i>=0 ? subPlan(x)[i] : null, rem = sl ? Math.round((sl.b-now)*60) : null;
+  const nx=i>=0 ? subs.find((q,k)=>k>i && !q.done) : null;
+  const sig=[x.id, showCue?x.cue:'', i, st&&st.text, nx&&nx.text, rem!==null && rem>0].join('|');
+  if(sig!==snSig){ snSig=sig; box.textContent=''; box.classList.add('on');
+    if(showCue){ const c=document.createElement('div'); c.className='sncue'; c.append('⚡ 만약 ', Object.assign(document.createElement('b'),{textContent:x.cue}), ' → '+cueThen(x)); box.append(c); }
+    if(st){ const r=document.createElement('div'); r.className='snrow';
+      const t=document.createElement('div'); t.className='snt'; t.title=st.text;
+      const rm=document.createElement('small'); rm.className='snrem'; const nb=document.createElement('b'); nb.textContent=st.text; t.append(rm, nb);
+      const ok=document.createElement('button'); ok.className='snok'; ok.textContent='✓'; ok.title='끝냈어요 → 다음 세부 할 일';
+      ok.onclick=e=>{ e.stopPropagation(); st.done=true; playFor('done'); schChanged(); if(viewMode==='day') renderTL(); if(bkObj===x) renderSubs(true); snSig=''; tick(); };
+      r.append(t, ok); box.append(r);
+      if(nx){ const n=document.createElement('div'); n.className='snnext'; n.textContent='다 하면 → '+nx.text; box.append(n); } }
+    fit(); }
+  const rm=box.querySelector('.snrem'); if(rm) rm.textContent = '지금 할 일'+(rem!==null && rem>0 ? ' · '+fmt(rem)+' 남음' : '');
 }
 function load(){
   const st=loadBlocks(); blocks=st.list;
@@ -2423,6 +2540,14 @@ function openPanel(){
 }
 // 새 일정 기본 길이 (2026-12-09 사용자: 1시간 기본, 설정에서 바꿈). localStorage defDur(분)
 const defDur = () => +(localStorage.getItem('defDur') || 60);
+// 시간줄 일정 크기 1버전/2버전 (2026-12-12 사용자). localStorage blkSize '1' = 1버전(작게), 없으면 2버전(지금)
+function applyBkSize(){ document.body.classList.toggle('bk1', localStorage.getItem('blkSize')==='1'); }
+applyBkSize();
+function renderBkSize(){
+  const box=$('bksz'); if(!box) return; box.textContent=''; const v1=localStorage.getItem('blkSize')==='1';
+  [['1','1버전 · 작게'],['2','2버전 · 크게']].forEach(([k,l])=>{ const b=document.createElement('button'); b.className='pill small'+((k==='1')===v1?' on':''); b.textContent=l;
+    b.onclick=()=>{ if(k==='1') localStorage.setItem('blkSize','1'); else localStorage.removeItem('blkSize'); applyBkSize(); renderBkSize(); renderTL(); }; box.append(b); });
+}
 function renderDurSet(){
   const box=$('durs'); box.textContent=''; const cur=defDur();
   [15,30,45,60,90,120].forEach(m=>{ const b=document.createElement('button'); b.className='pill small'+(m===cur?' on':''); b.textContent=durTxt(m);
@@ -2449,6 +2574,7 @@ function applyWarnColor(){
   document.body.style.setProperty('--warnl', 'color-mix(in srgb, '+c+' 45%, var(--bg))');
 }
 function renderWarnSet(){
+  renderBkSize();
   $('autoic').checked = autoIconOn(); $('autocol').checked = autoColorOn(); $('wcolor').checked = warnColorOn(); $('wpop').checked = warnPopOn();
   const box=$('wcolors'); box.textContent=''; box.classList.toggle('off', !warnColorOn());
   const cur = localStorage.getItem('warnColor') || '#e28a9b';
@@ -2472,6 +2598,12 @@ function showWarnPop(nx){
   clearTimeout(wpTm); wpTm=setTimeout(()=>p.classList.remove('on'), 5000);    // 5초 뒤 저절로 닫힘 (2026-12-10 사용자: 15초 → 5초)
 }
 $('warnpop').querySelector('button').onclick = () => $('warnpop').classList.remove('on');
+var cpTm=null;
+function showCuePop(x){   // 일정이 시작될 때 "⚡ 만약 ~하면 → 첫 할 일" (20초 뒤 저절로 닫힘)
+  const p=$('cuepop'); p.querySelector('small').textContent='⚡ '+(x.name||'일정')+' 시작 신호'; p.querySelector('b').textContent='만약 '+x.cue+' → '+cueThen(x); p.classList.add('on');
+  clearTimeout(cpTm); cpTm=setTimeout(()=>p.classList.remove('on'), 20000);
+}
+$('cuepop').querySelector('button').onclick = () => $('cuepop').classList.remove('on');
 applyWarnColor();
 /* ---------- 🎨 색 (2026-12-09 사용자): 색깔 코드로 창 색 · 일정 색 7개. localStorage winColor, blkColors={sky:'#..'} ---------- */
 const COLORS0 = JSON.parse(JSON.stringify(COLORS)), WIN0 = '#fffdf7';
@@ -3164,7 +3296,7 @@ const rtnAt = (r, d) => { const st=dayOffH()*60; return dayOff(d) + (r.at < st ?
 function rtnBlock(r, d, id){
   const b={id: id||'b'+(blkSeq++), s:rtnAt(r,d), d:r.d, name:r.name, icon:r.icon, color:r.color, auto:r.auto!==false, rtn:r.id,
            subs:(r.subs||[]).map(t=>({text:t.text, done:false, ...(t.min ? {min:t.min} : {})}))};
-  if(r.note) b.note=r.note; return b;
+  if(r.note) b.note=r.note; if(r.cue) b.cue=r.cue; return b;
 }
 function autoRoutines(){                       // 매일 켠 루틴: 오늘·내일(자기 전에 내일 계획을 볼 수 있게) 하루에 한 번씩
   const rs=routines(); if(!rs.length) return; const d0=logicalDay(); let n=0, ch=false;
@@ -3178,8 +3310,8 @@ function autoRoutines(){                       // 매일 켠 루틴: 오늘·내
   if(n){ schChanged(); toast('🔁 루틴 '+n+'개를 넣었어요'); }
 }
 const RTN_EX = {
-  wake:{name:'기상 루틴', icon:'☀️', color:'yellow', auto:false, at:8*60, d:30, subs:['물 한 잔','세수 · 양치','스트레칭 5분','오늘 할 일 보기']},
-  night:{name:'잠들기 전 루틴', icon:'🌙', color:'purple', auto:false, at:24*60-30, d:30, subs:['내일 할 일 · 일정 적기','씻기','폰 내려놓기']}
+  wake:{name:'기상 루틴', icon:'☀️', color:'yellow', auto:false, at:8*60, d:30, cue:'알람을 끄면', subs:['물 한 잔','세수 · 양치','스트레칭 5분','오늘 할 일 보기']},
+  night:{name:'잠들기 전 루틴', icon:'🌙', color:'purple', auto:false, at:24*60-30, d:30, cue:'양치가 끝나면', subs:['내일 할 일 · 일정 적기','씻기','폰 내려놓기']}
 };
 // 루틴 창에서 바로 만들고 고치기 (2026-12-11 사용자: 새 루틴 만들기 · 세부 할 일 만들기). 줄을 누르면 아래로 고치기 칸이 펼쳐짐
 let rtOpen = null;
@@ -3237,6 +3369,9 @@ function rtEditor(r){
     document.querySelector('#rtlist .rtsadd')?.focus(); } };
   sl.append(add);
   line('세부 할 일', sl).classList.add('top');
+  const cu=inp('만약 ~하면 (예: 알람을 끄면)', r.cue, v=>rtUpd(r.id, q=>{ if(v) q.cue=v; else delete q.cue; }));
+  cu.title='시작 신호: 만약 ~하면 → 첫 세부 할 일을 한다. 루틴이 시작될 때 알려 줘요';
+  line('⚡ 시작 신호', cu);
   const nt=document.createElement('textarea'); nt.rows=2; nt.placeholder='메모 (넣을 때 일정 메모로)'; nt.value=r.note||'';
   nt.onkeydown=e=>e.stopPropagation(); nt.onchange=()=>rtUpd(r.id, q=>{ q.note=nt.value; });
   line('메모', nt).classList.add('top');
@@ -3531,6 +3666,7 @@ $('bakreset').onclick = () => { localStorage.removeItem('bakDir'); showBakPath()
    켤 때 지난번에 쓴 버전(localStorage lastVer)보다 지금 버전이 높으면, 그 사이 버전들의 바뀐 점을 보여 줌. 자동 업데이트든 새 zip이든 같음.
    새 버전을 낼 때마다 CHANGES 맨 위에 한 줄 추가 (version.json notes와 같은 내용) */
 const CHANGES = [
+  ['0.4.7', ['💤 수면 버튼은 바로 넣지 않고 창에서 시각을 정한 뒤 [일정에 넣기]', '세부 할 일에 분을 적으면 일정 시작부터 시각이 차례로 붙음 + 시간 막대 · ⚖ 남은 시간 나누기', '타이머 아래에 지금 할 세부 할 일 · 남은 시간 · ✓', '⚡ 시작 신호(만약 ~하면 → 첫 할 일): 일정 · 루틴에 적으면 시작할 때 알려 줌', '⚙ 📅 탭에서 시간줄 일정 크기 1버전(작게)·2버전(크게) 고르기', '짧은 일정에서 글자가 반쯤 잘리던 것 고침']],
   ['0.4.6', ['🔁 루틴: 기상·잠들기 전 같은 일정을 루틴 창에서 만들어 두고 넣기, [매일]을 켜면 새 날마다 저절로', '루틴 창에서 [＋ 새 루틴]으로 여러 개 만들고, 이름을 눌러 세부 할 일·아이콘·색·길이·메모 고치기', '세부 할 일마다 몇 분인지 적기(루틴·일정 창), 합계도 보여 줘요. 루틴은 세부 할 일 분을 더한 만큼이 루틴 길이', '루틴 세부 할 일은 ⋮⋮를 끌어서 순서 바꾸기, 고치기 칸 버튼은 [완료]로', '루틴을 끌어 시간줄에 놓으면 그 시각에 넣기', '루틴 색·아이콘도 일정과 같은 고르기 창(찾기·카테고리·⋯ 색 직접 고르기)', '일정 창 지우기 버튼을 빨간 휴지통 + "지우기" 글자로 잘 보이게', '완료 소리 새로: 띠롱·띠링·체크(톡). 할 일·일정 완료는 이제 띠롱이 기본(⚙ 효과음에서 바꿀 수 있어요)', '☁ 할 일 맞추기: ⚙ 💾 탭에서 켜면 오늘 할 일·보관함·완료를 드롭박스로 다른 컴퓨터와 같이 봐요', '할 일 칸 = 오늘 · 지난 · 나중에 · 완료. 새 날엔 못 한 일이 ⏮ 지난 할 일로 가고, 골라서 [오늘로] 가져와요. 켜면 늘 오늘 할 일 칸이 열려 있어요', '📋 구글 Tasks: ⚙ 📅 탭에서 켜면 일일실행목록을 폰 Google Tasks 앱에서 보고 체크·추가해요', '"오늘 할 일" 이름을 "일일실행목록"으로', '할 일을 시간줄에 놓아도 일일실행목록에 남고 일정과 연결돼요(카드에 📅 시각, 완료는 둘이 같이)', 'Ctrl을 누른 채 일정을 끌면 다른 일정과 겹쳐 놓을 수 있어요', '할 일을 끌어서 위 탭(일일실행목록·지난·나중에·완료)에 놓으면 그 목록으로, 일일실행목록 안에서는 순서 바꾸기, 지난·나중에 할 일도 시간줄로 끌어 놓기', '일정과 연결된 할 일을 우클릭 → 📅 일정으로만 남기기 (할 일은 목록에서 빠지고 일정은 그대로)', '할 일 카드를 우클릭하면 메뉴가 "할 일 추가"만 나오던 것 고침', '🔎 이름으로 아이콘 고르기를 더 똑똑하게(웹툰 작업·생활 낱말 300개 넘게 더), 할 일 카드·일정·루틴 모두 같이, 색도 아이콘 종류에 맞게', '⚙ 📅 탭에서 이름에 맞춘 아이콘 · 색 자동을 따로 끄고 켜기', '📋 구글 Tasks: 구글에 로그인돼 있으면 처음부터 켜져 있고, 프로그램을 켜자마자 할 일부터 맞춰요', '처음 깐 컴퓨터에서 껐다 켜면 일일실행목록이 지난 할 일로 가던 것 고침', '일정 우클릭으로 색·아이콘 고르기 창이 안 뜨던 것 고침', '새 버전 알림·업데이트 끝 알림이 창 위쪽에 떠서 잘 보여요', '일일실행목록이 연결된 일정 시각 순서대로 보여요. ⇅에서 "내가 정한 순서"로 바꾸면 끌어서 직접 정렬', '새 날 시작 시각을 1~24시 중에서 고르기 (오후로 하면 그 시각부터 다음 날)', '연결된 일정 길이를 바꾸면 할 일 걸리는 시간도 같이 바뀌어요', 'Ctrl+Y로 일정 다시 하기(Ctrl+Z로 되돌린 걸 다시)', '주·월 보기에서도 ＋로 하루 종일 일정 넣기', '구글 캘린더를 연결하지 않으면 색 고르기에 기본 7색만(구글용 4색은 숨김)', '날짜 아래 하루 종일 칩에 📌, 캐릭터 아래 칩은 뺌', '파일을 창에 잘못 끌어다 놓아도 화면이 바뀌지 않게', '저장한 내용을 1초 안에 디스크에 써서, 갑자기 꺼져도 덜 잃게', '⚙ 백업 탭 [☁ 드롭박스 쓰기] 체크로 드롭박스 기능 끄기', '루틴 창을 알맞은 크기로, 일정 창처럼 끌어서 옮기기(자리 기억)', '캐릭터 그림을 누르고 끌어도 그림이 끌려 나가지 않게', '드롭박스 칸은 드롭박스를 쓰는 컴퓨터에만, 백업 폴더 바꾸기를 눈에 띄게, 백업에 무엇이 들어가는지 보여 주기', '일정을 우클릭해서 연 색·아이콘 창은 닫으면 일정 창까지 바로 닫혀요', '📌 하루 종일 일정: 구글 캘린더의 하루 종일 일정(꼭 마칠 일·약속·공휴일)을 하루·주·월 보기와 캐릭터 아래에 보여 주고, ＋ 하루 종일로 만들고 눌러서 고치기·지우기(구글 캘린더와 같이)', '오늘 할 일 칸 오른쪽 끝을 끌어서 너비 줄이기·넓히기(두 번 누르면 처음 너비)', '일정 오른쪽 완료 동그라미가 일정 길이와 상관없이 늘 같은 크기', '프로그램 코드가 바뀌면 "✨ 업데이트됐어요" 알림 → [새로고침]/[다시 시작]을 누르면 껐다 켜지 않아도 반영돼요', '켜자마자 구글 캘린더 일정을 불러와요', '시간줄 일정을 우클릭하면 색·아이콘 고르기 창이 바로 열려요', '켤 때 뜨던 "해야 할 일 적기" 시작 화면을 없앴어요 (할 일은 오른쪽 칸 입력칸에서)']],
   ['0.4.5', ['설정 [💾 백업 · 업데이트] 탭에서 0.3.0부터 버전마다 바뀐 점을 볼 수 있어요 (📜 업데이트 기록)', '처음 깐 사람에게도 "업데이트됐어요" 알림이 뜨던 것 고침']],
   ['0.4.4', ['일정 색이 구글 캘린더 색 11가지와 똑같이 맞춰져요 (포도·블루베리·바질·토마토 추가). 폰에서 바꾼 색도 그대로 가져와요', '프로그램을 켜면 바로 업데이트를 확인해요', '이제 안 쓰는 코드를 정리했어요']],
