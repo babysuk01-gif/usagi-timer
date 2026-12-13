@@ -40,7 +40,7 @@ contextBridge.exposeInMainWorld('api', {
   backupPickDir: (dir) => ipcRenderer.invoke('backup-pick-dir', dir),
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateApply: () => ipcRenderer.invoke('update-apply'),
-  onCodeChanged: cb => ipcRenderer.on('code-changed', (_e, kind) => cb(kind)),
+  onCodeChanged: cb => ipcRenderer.on('code-changed', (_e, kind, auto) => cb(kind, auto)),
   codeRelaunch: () => ipcRenderer.invoke('code-relaunch'),
   flushStorage: () => ipcRenderer.send('flush-storage')
 });

@@ -2,6 +2,10 @@ const { app, BrowserWindow, ipcMain, dialog, screen, session, shell } = require(
 const path = require('path');
 const fs = require('fs');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// 시험용 실행 (2026-12-12 사용자: 고칠 때 띄우는 시험 창이 주 모니터에 떠서 작업을 방해함) — 환경 변수 USAGI_HIDE=1이면
+// 화면 밖(보이지 않는 자리)에 포커스를 뺏지 않고 띄움, 작업 표시줄에도 안 나옴. 보통 실행엔 아무 영향 없음
+const HIDE = process.env.USAGI_HIDE === '1';
+if (HIDE) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');   // 화면 밖이어도 그리기·타이머가 멈추지 않게
 
 const SND = path.join(__dirname, 'assets', 'sounds');
 const AUDIO = /\.(mp3|wav|ogg|m4a)$/i;
@@ -17,6 +21,7 @@ function listSounds() {
   } catch { return []; }
 }
 function clampToScreen(b) {
+  if (HIDE) return { x: -30000, y: -30000, width: b.width, height: b.height };
   const wa = screen.getDisplayMatching(b).workArea;
   return {
     x: Math.round(Math.min(Math.max(b.x, wa.x), wa.x + wa.width - b.width)),
@@ -27,11 +32,13 @@ function clampToScreen(b) {
 function create() {
   win = new BrowserWindow({
     width: 460, height: 240, transparent: true, frame: false,
+    ...(HIDE ? { x: -30000, y: -30000, show: false, skipTaskbar: true, focusable: false } : {}),
     alwaysOnTop: true, resizable: false, hasShadow: false,
     // 작업 표시줄·Alt+Tab 아이콘 = 누워 있는 우사기 (2026-12-11 사용자). 파일이 없으면(업데이트로 main.js만 받은 컴퓨터) 기본 아이콘
     ...(fs.existsSync(path.join(__dirname, 'icon.ico')) ? { icon: path.join(__dirname, 'icon.ico') } : {}),
-    webPreferences: { preload: path.join(__dirname, 'preload.js') }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), ...(HIDE ? { backgroundThrottling: false } : {}) }
   });
+  if (HIDE) { win.showInactive(); win.webContents.setAudioMuted(true); }   // 시험용은 소리도 안 나게 (2026-12-12 사용자)
   setTop();
   win.loadFile('index.html');
   // 파일·링크를 창에 끌어다 놓으면 화면이 그 파일로 바뀌던 것 막기 (2026-12-12 출시 전 점검 1번). 같은 화면 새로고침은 그대로
@@ -305,7 +312,7 @@ ipcMain.handle('gcal-login', async () => {
     const g2 = gLoad(); g2.refresh = t.refresh_token; g2.email = email; g2.scope = t.scope || ''; delete g2.err; delete g2.terr; gSave(g2);
     gAccess = { token: t.access_token, exp: Date.now() + ((t.expires_in || 3600) - 60) * 1000 };
     return gStatus();
-  } finally { server.close(); if (win && !win.isDestroyed()) { win.show(); win.focus(); } }
+  } finally { server.close(); if (win && !win.isDestroyed() && !HIDE) { win.show(); win.focus(); } }
 });
 ipcMain.handle('gcal-logout', async () => {
   const g = gLoad();
@@ -574,7 +581,7 @@ const CODE_FILES = new Set(['index.html', 'preload.js', 'main.js', 'package.json
 let codeKind = null, codeTimer = null;
 const GIT_DIR = path.resolve(__dirname, '..', '..', '..', '.git');
 const gitMode = fs.existsSync(path.join(GIT_DIR, 'logs', 'HEAD'));
-const sendCode = () => { if (codeKind && win && !win.isDestroyed()) win.webContents.send('code-changed', codeKind); codeKind = null; };
+const sendCode = () => { if (codeKind && win && !win.isDestroyed()) win.webContents.send('code-changed', codeKind, gitMode); codeKind = null; };   // gitMode = 만드는 컴퓨터 → 화면이 저절로 반영 (2026-12-13 사용자)
 app.whenReady().then(() => {
   try {
     fs.watch(__dirname, (_evt, f) => {
