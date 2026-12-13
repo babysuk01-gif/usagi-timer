@@ -486,7 +486,19 @@ async function gTaskSync(items, allGt) {
         if (+new Date(T.updated || 0) > (it.u || 0)) out.pulls.push({ id: it.id, text: T.title || '', note: T.notes || '', done: T.status === 'completed' });
         else await tApi('PATCH', '/lists/' + L + '/tasks/' + T.id, body(it));
       }
-    } else if (it.gt) { out.dels.push(it.id); delete seen[it.gt]; }               // 폰에서 지움
+    } else if (it.gt) {
+      // 목록에 없다고 바로 지우지 않음 (2026-12-13 사용자: 새 할 일이 "폰에서 고친 할 일"이라며 사라짐) — 구글 목록은 방금 넣은 task를 잠깐 안 보여 줄 때가 있음.
+      // 그 task 하나를 직접 물어봐서 정말 없을 때(404·410·deleted)만 지움
+      let T2 = null;
+      try { T2 = await tApi('GET', '/lists/' + L + '/tasks/' + encodeURIComponent(it.gt)); } catch (e) { if (e.status !== 404 && e.status !== 410) throw e; }
+      if (T2 && !T2.deleted) {
+        seen[it.gt] = 1;
+        if (!same(T2, it)) {
+          if (+new Date(T2.updated || 0) > (it.u || 0)) out.pulls.push({ id: it.id, text: T2.title || '', note: T2.notes || '', done: T2.status === 'completed' });
+          else await tApi('PATCH', '/lists/' + L + '/tasks/' + T2.id, body(it));
+        }
+      } else { out.dels.push(it.id); delete seen[it.gt]; }               // 폰에서 지움
+    }
     else {
       // 이름이 같고 아직 아무 할 일과도 안 이어진 task가 있으면 그것과 잇기 (다른 컴퓨터가 방금 넣었거나 폰에서 같은 걸 적은 경우 → 겹치지 않게)
       const tw = Object.values(byT).find(t => !seen[t.id] && !ref.has(t.id) && (t.title || '').trim() === (it.text || '').trim());
