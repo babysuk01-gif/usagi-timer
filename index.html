@@ -969,7 +969,7 @@
   #updone span{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
   #updone .gdbtn{border-color:#6cb47e;color:#3d7a4e;background:#eef7f0;font-weight:800}
   /* 📖 새 기능 안내 (2026-12-14 사용자: 업데이트를 받은 사람이 뭐가 생겼는지 알기 쉽게, 그림 + 글) */
-  #guide{display:none;position:fixed;left:50%;top:40px;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 56px);z-index:45;background:#fff;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);flex-direction:column;overflow:hidden;color:#3d3833}
+  #guide{display:none;position:fixed;left:50%;top:40px;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));height:min(780px,calc(100vh - 56px));z-index:45;   /* 2026-12-14 사용자: 다음을 누를 때마다 창 크기·버튼 자리가 바뀌지 않게 높이 고정 */background:#fff;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);flex-direction:column;overflow:hidden;color:#3d3833}
   #guide.on{display:flex;animation:popdown .25s ease-out}
   #guide .gdhead{display:flex;align-items:center;gap:8px;padding:10px 12px 8px 16px;background:#eef7f0;border-bottom:1px solid #dcebdf}
   #guide .gdhead b{font-size:13px;color:#3d7a4e} #guide .gdhead span{flex:1;font-size:11.5px;color:#7d9a85}
@@ -1378,7 +1378,11 @@
   S.setItem=function(k,v){ set.call(this,k,v); soon(); }; S.removeItem=function(k){ rm.call(this,k); soon(); }; S.clear=function(){ cl.call(this); soon(); }; })();
 // 🕘 캐릭터 옆 시간 표시 기본값 = 시간 범위 (2026-12-14 사용자: 타이머보다 일정이 중심). 이미 쓰던 사람(lastVer·일정 있음)은 타이머 그대로, 처음 깐 사람만 시간 범위
 if(localStorage.getItem('timeView')==null){ let old=!!localStorage.getItem('lastVer'); try{ old = old || (JSON.parse(localStorage.getItem('blocks'))?.list||[]).length>0; }catch{}
-  localStorage.setItem('timeView', old ? 'timer' : 'range'); }
+  localStorage.setItem('timeView', old ? 'timer' : 'range');
+  // 🎁 처음 깐 사람 기본 설정 (2026-12-14 사용자가 정함). 이미 쓰던 사람은 안 바뀜. 없는 값만 넣음
+  if(!old){ const D={ gifSel:'usagi.gif', snd_click:'03_u-una-na-ya-ha.mp3', vol_click:'0.35', snd_change:'@check', vol_change:'1', snd_warn:'@coin',
+      blkSize:'1', doneView:'now', miniStyle:'1', warnColorOn:'0', gtaskOn:'0', gcalRemind:'0', pcks:'{"on":true,"act":"","list":[]}' };
+    for(const k in D) if(localStorage.getItem(k)==null) localStorage.setItem(k, D[k]); } }
 var AD = (()=>{ try{ return JSON.parse(localStorage.getItem('allday'))||{}; }catch{ return {}; } })(); AD.list=AD.list||[]; AD.cals=AD.cals||[];   // 📌 하루 종일 일정 (아래 '하루 종일' 절) — 켤 때 먼저 그려도 되게 맨 위에
 
 const $ = id => document.getElementById(id);
@@ -4608,6 +4612,7 @@ $('bakreset').onclick = () => { localStorage.removeItem('bakDir'); showBakPath()
    켤 때 지난번에 쓴 버전(localStorage lastVer)보다 지금 버전이 높으면, 그 사이 버전들의 바뀐 점을 보여 줌. 자동 업데이트든 새 zip이든 같음.
    새 버전을 낼 때마다 CHANGES 맨 위에 한 줄 추가 (version.json notes와 같은 내용) */
 const CHANGES = [
+  ['0.4.12', ['🎁 처음 받는 사람 기본 설정: 우사기 gif · 우-우나나야하 효과음(35%) · 일정 시작 체크(톡) · 5분 전 띠링 · 시간줄 일정 작게 · 일찍 완료해도 지금 일정 그대로 · 작게 모드 네모 · 작업 체크리스트 켬 · 창 색 바꾸기 끔 · 구글 Tasks·폰 알림 끔', '📖 새 기능 안내 창: [다음]을 눌러도 창 크기와 버튼 자리가 그대로예요']],
   ['0.4.11', ['🗓 이제 "일일계획표" 중심이에요 (베타): 타이머보다 시간줄 일정으로 하루를 보는 게 더 잘 맞아요. 캐릭터 옆을 "시간 범위(2:00–4:00)"로 바꿔 보세요 (⚙ → 📅 일정·알림 → 캐릭터 옆 시간 표시). 처음 깐 사람은 시간 범위가 기본', '📋 작게 모드 체크리스트 목록이 짧아졌어요: [＋ 새 체크리스트] 버튼과 완료 묶음은 숨김 (새로 만들기는 머리의 ＋, 완료한 것은 크게 모드 탭에서), 머리의 ＋ 버튼은 크고 눌러지기 쉽게, 작게 모드에서 체크리스트 만들기 창을 열면 창이 잠깐 넓어져요', '📋 체크리스트 항목 우클릭: [이름 바꾸기][지우기]를 고른 뒤 [이 페이지만][모든 페이지]를 골라요', '📖 처음 사용법 5장: 처음 깐 컴퓨터는 켤 때 저절로, ⚙ 💾 탭 [📖 사용법 보기]로 언제든', '📑 체크리스트 템플릿: 크게 모드 📋 탭 목록의 "📑 템플릿" 칸에서 만들고, [쓰기]나 새 체크리스트 창 위 템플릿 버튼으로 바로 채워요']],
   ['0.4.10', ['📋 체크리스트는 오른쪽 할 일 칸의 📋 체크리스트 탭으로 옮겼어요. 캐릭터 아래엔 지금 할 항목 한 줄만 (누르면 체크)', '📖 업데이트되면 새 기능 안내(그림 + 하는 순서)를 볼 수 있어요. ⚙ 💾 탭 📜 업데이트 기록에서도 [📖 안내 보기]', '🔤 ⚙ 설정 "낱말 아이콘" 탭: 이름의 낱말 → 아이콘·색 목록 보기 · 찾기 · 시험해 보기, 내 낱말을 추가하고 아이콘·색을 마음대로', '📋 체크리스트 목록에서 내용 보기: 완료한 체크리스트는 누르면, 쓰는 것은 [내용]으로 항목과 체크한 페이지 수를 펼쳐 봐요', '🖱 시간줄 빈 곳을 위아래로 끌면 그 길이만큼 새 일정, 새 일정 점선 자리의 아래 끝을 끌면 길이 바꾸기', '📋 체크리스트: 머리에 ＋(새로 만들기), 만들기 창은 따로 뜨는 창으로, "페이지별로 체크"를 끄면 페이지 없는 목록 하나', '☑ 할 일 창에 "일정에도 넣기": 날짜와 몇 시부터 몇 시를 적으면 시간줄에 연결된 일정이 생겨요', '📌 하루 종일 일정: 넣거나 고친 뒤 구글에서 다시 받아 올 때 잠깐 사라졌다 늦게 보이던 것 고침', '📋 크게 모드에서 체크리스트 항목이 체크되지 않던 것 고침', '🔗 연결된 할 일과 일정: 이름·메모·직접 고른 아이콘·색·하위 할 일을 한쪽에서 고치면 다른 쪽도 같이 바뀌어요', '⚙ 📅 탭: 일정 창의 하위 할 일 칸을 끄고 켤 수 있어요', '🔁 루틴을 고치면 오늘부터 넣어 둔 루틴 일정의 시각·길이 등도 묻지 않고 바로 바뀌어요', '🔁 루틴 길이: 세부 할 일 합계가 있어도 직접 적을 수 있어요 (↺ 합계로 되돌리기)', '⤵ Alt를 누른 채 일정·할 일·루틴을 끌어 놓으면 그 일정 앞에 끼워 넣고 뒤 일정을 밀어요', '🛡 방해물 대처법: 위 🛡 버튼 → "만약 ~이 오면 → ~한다" 목록', '완료한 일정 알약 위로 가운데 점선이 비치지 않게', '📋 구글 Tasks: 새로 적은 할 일이 "폰에서 고친 할 일"이라며 사라지던 것 고침']],
   ['0.4.9', ['📋 작게 모드에서 창을 누르면 체크리스트 상자를 접고 펼쳐요', '📋 체크리스트 여러 개: 상자의 ☰ 목록에서 만들기 · 고르기 · ✓ 완료 · 빼기 (완료한 건 다시 쓰기)', '일정 우클릭 메뉴에 🗑 지우기', '📋 크게 모드에선 체크리스트 전체 목록, 체크한 항목은 아래 "완료" 묶음으로', '🔁 일정 반복: 일정 창에서 매일 · 평일 · 주말 · 매주 · 요일 고르기 (앞으로 2주 치를 저절로)', '자정을 "오전 12시"로 보여요', '콘티 🎬 · 글콘티 📝 · 보정 ✨ · 대사 💬 아이콘과 색을 따로', '그날 끝낸 할 일은 일일실행목록에 ✓로 남아 있다가 새 날에 완료로 옮겨져요', '일정을 ○ 완료하면 gif도 움직여요', '작게 모드에서 지금 시각 줄이 잘리면 창을 조금 넓혀요', '📋 체크리스트 아래 추가 칸을 뺐어요 (추가는 ✎에서)', '📋 체크리스트 항목을 체크하면 체크 소리와 함께 gif가 움직여요 (캐릭터 효과음은 안 나요)', '시간줄 빈 곳 우클릭 메뉴를 깔끔하게: 새 일정 길이 [15분][30분][1시간][＋] + 🧲 바로 붙이기 스위치']],
